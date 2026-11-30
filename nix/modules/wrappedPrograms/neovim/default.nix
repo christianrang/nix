@@ -64,6 +64,9 @@
 
       home.sessionVariables = {
         EDITOR = "nvim";
+        # nixpkgs wrapper defaults this to "system", which ignores NODE_EXTRA_CA_CERTS and
+        # breaks TLS through the corporate proxy. Empty restores the upstream default.
+        CLAUDE_CODE_CERT_STORE = "";
       };
     };
   };
