@@ -42,6 +42,25 @@ if [ "$(printf "%s" "$worktrees" | awk '{print $1}')/" != $selected ] && [ -z $1
     selected_name="$(basename "$selected" | tr . _)/${worktree_name}"
     selected=$(printf "%s" "$selected_worktree" | awk '{print $1}')
 fi
+
+if $used_jj && [ -z $1 ]; then
+    jj_repo=$selected
+    # repo may be nested as <dir>/<basename> alongside workspace dirs
+    if ! jj -R "$jj_repo" root --ignore-working-copy &>/dev/null; then
+        jj_repo="$selected/$(basename "$selected")"
+    fi
+    workspaces=`jj -R "$jj_repo" workspace list --ignore-working-copy -T 'name ++ "\t" ++ self.root() ++ "\n"' 2>/dev/null`
+    if [ $(printf "%s\n" "$workspaces" | grep -c .) -gt 1 ]; then
+        selected_workspace=`printf "%s\n" "$workspaces" | fzf --delimiter='\t' --with-nth=1`
+        workspace_name=`printf "%s" "$selected_workspace" | cut -f1`
+        if [ -n "$workspace_name" ]; then
+            selected=`printf "%s" "$selected_workspace" | cut -f2`
+            if [ "$workspace_name" != "default" ]; then
+                selected_name="${selected_name}_$(printf "%s" "$workspace_name" | tr .: __)"
+            fi
+        fi
+    fi
+fi
 popd > /dev/null
 
 if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
