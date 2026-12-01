@@ -16,7 +16,15 @@ mkdir -p "$toDir"
 
     # Just clobber the applet icon laid down by osacompile rather than do
     # surgery on the plist.
-    cp "$fromDir/$app/Contents/Resources"/*.icns "$toDir/$app/Contents/Resources/applet.icns"
+    # Apps can ship several .icns (e.g. Slack); use the one Info.plist names.
+    icon=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$fromDir/$app/Contents/Info.plist" 2>/dev/null || true)
+    icon="${icon%.icns}.icns"
+    if [ "$icon" = ".icns" ] || [ ! -f "$fromDir/$app/Contents/Resources/$icon" ]; then
+      icon=$(cd "$fromDir/$app/Contents/Resources" && ls *.icns 2>/dev/null | head -n1)
+    fi
+    if [ -n "$icon" ]; then
+      cp "$fromDir/$app/Contents/Resources/$icon" "$toDir/$app/Contents/Resources/applet.icns"
+    fi
   done
 )
 

@@ -21,6 +21,9 @@ in {
 
     runreveal.enable = true;
 
+    # macOS blocks writes to Brave's External Extensions dir.
+    braveModule.installExtensions = false;
+
     home.username = "christian.rang";
     home.homeDirectory = homeDirectory;
 

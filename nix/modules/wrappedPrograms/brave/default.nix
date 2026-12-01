@@ -5,6 +5,10 @@
         type = lib.types.enum [ "catppuccin-mocha" ];
         default = "catppuccin-mocha";
       };
+      braveModule.installExtensions = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+      };
     };
 
     config = {
@@ -13,11 +17,11 @@
         enable = true;
         commandLineArgs =
           [ "--enable-features=TouchpadOverscrollHistoryNavigation" ];
-        extensions = [
+        extensions = lib.optionals config.braveModule.installExtensions ([
           "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1password
         ] ++ (lib.optionals (config.braveModule.theme == "catppuccin-mocha") [
           "bkkmolkhemgaeaeggcmfbghljjjoofoh" # Catppuccin
-        ]);
+        ]));
       };
     };
   };
