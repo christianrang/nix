@@ -9,23 +9,28 @@
       self.modules.braveModule
       self.modules.chromiumModule
       self.modules.zathura
+      self.modules.wlrWhichKey
     ];
 
     options = {
       desktopConfig.windowManager = lib.mkOption {
-        type = lib.types.enum [ "hyprland" "niri" ];
+        type = lib.types.enum [
+          "hyprland"
+          "niri"
+        ];
         default = "hyprland";
       };
     };
 
-    config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (lib.mkMerge [
-      (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
-        hyprlandModule.enable = true;
-      })
-      (lib.mkIf (config.desktopConfig.windowManager == "niri") {
-        niriModule.enable = true;
-      })
-    ]);
+    config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+      lib.mkMerge [
+        (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
+          hyprlandModule.enable = true;
+        })
+        (lib.mkIf (config.desktopConfig.windowManager == "niri") {
+          niriModule.enable = true;
+        })
+      ]
+    );
   };
 }
-
