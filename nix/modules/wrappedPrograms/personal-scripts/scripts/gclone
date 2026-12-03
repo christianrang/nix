@@ -5,7 +5,7 @@ set -e
 REPOLIST=""
 REPO_LIST_CACHE_DIR="$HOME/.cache/gclone"
 REPO_LIST_CACHE="$REPO_LIST_CACHE_DIR/repo_list_cache"
-DEFAULT_DIR="$HOME/progdev/github.com/"
+DEFAULT_DIR="$HOME/progdev/jj/github.com"
 
 if [[ `uname` == "Darwin" ]]; then
   # jq="/opt/homebrew/bin/jq"
@@ -22,7 +22,7 @@ if [ ! -d $REPO_LIST_CACHE_DIR ]; then
 fi
 
 HELP="  
-Clones repo into progdev dir
+Clones repo as a jj repo into ~/progdev/jj
 
 USAGE:
   gclone [command]
@@ -91,15 +91,18 @@ if [ -z $REPO ]; then
   REPO=$(printf "%s\n" "${REPOLIST[@]}" | fzf --prompt "Select repo to clone: ")
 fi
 
-gum spin --title "Getting $REPO" --show-output -- git clone --quiet --bare git@github.com:$REPO $DIR/$REPO
+CONTAINER="$DIR/$REPO"
+# repo lives at <container>/<basename> so workspaces/ and reviews/ can sit alongside it
+TARGET="$CONTAINER/$(basename "$REPO")"
 
-pushd $DIR/$REPO 2&>/dev/null
-  # Determine if master or main and pull that branch
-MAIN_BRANCH=$(git branch -l master main | awk '{print $2}')
-  if [ ! -d $MAIN_BRANCH ]; then
-    git worktree add $MAIN_BRANCH >/dev/null
-    pushd $DIR/$REPO/$MAIN_BRANCH &>/dev/null
-      $gh repo set-default 2&> /dev/null
-    popd &> /dev/null
-  fi
-popd &> /dev/null
+if [ -d "$TARGET" ]; then
+  echo "$TARGET already exists"
+  exit 1
+fi
+
+mkdir -p "$CONTAINER/workspaces" "$CONTAINER/reviews"
+gum spin --title "Getting $REPO" --show-output -- jj git clone --colocate --quiet "git@github.com:$REPO" "$TARGET"
+
+(cd "$TARGET" && $gh repo set-default "$REPO" &>/dev/null) || true
+
+echo "$TARGET"
