@@ -5,6 +5,7 @@
     ];
     home.file = {
       ".bin/gclone".source = ./scripts/gclone;
+      ".bin/greview".source = ./scripts/greview;
       ".bin/tmux-sessionizer".source = ./scripts/tmux-sessionizer;
     };
   };

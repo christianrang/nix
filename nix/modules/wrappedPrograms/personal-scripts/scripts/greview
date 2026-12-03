@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+
+set -e
+
+DEFAULT_DIR="$HOME/progdev/jj/github.com"
+
+HELP="
+Checks out a PR (or remote branch) into a review workspace of a jj repo in ~/progdev/jj
+
+USAGE:
+  greview [flags]
+
+Flags:
+  -r, --repo <org/repo>      Target repo (defaults to current repo, else fzf picker)
+  -p, --pr <number>          PR number to check out (defaults to fzf picker)
+  -b, --branch <branch>      Remote branch to check out instead of a PR
+  -n, --no-session           Don't open a tmux session for the workspace
+"
+
+OPEN_SESSION=true
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        "-h"|"--help")
+            echo "$HELP"
+            exit 0
+            ;;
+        "-r"|"--repo")
+            REPO=$2
+            shift 2
+            ;;
+        "-p"|"--pr")
+            PR=$2
+            shift 2
+            ;;
+        "-b"|"--branch")
+            BRANCH=$2
+            shift 2
+            ;;
+        "-n"|"--no-session")
+            OPEN_SESSION=false
+            shift
+            ;;
+        *)
+            echo "Invalid option: '$1'"
+            echo "$HELP"
+            exit 1
+            ;;
+    esac
+done
+
+if [ -z "$REPO" ]; then
+    ws_root=$(jj workspace root --ignore-working-copy 2>/dev/null || true)
+    if [[ -n "$ws_root" && "$ws_root" == "$DEFAULT_DIR"/* ]]; then
+        REPO=$(echo "${ws_root#"$DEFAULT_DIR/"}" | cut -d/ -f1-2)
+    else
+        REPO=$(fd --exact-depth=2 --type d --base-directory "$DEFAULT_DIR" | sed 's:/$::' | fzf --prompt "Select repo to review: ")
+    fi
+fi
+
+[ -z "$REPO" ] && exit 0
+
+CONTAINER="$DEFAULT_DIR/$REPO"
+# repo may be nested as <dir>/<basename> alongside workspace dirs
+JJ_REPO=$CONTAINER
+if ! jj -R "$JJ_REPO" root --ignore-working-copy &>/dev/null; then
+    JJ_REPO="$CONTAINER/$(basename "$CONTAINER")"
+    if ! jj -R "$JJ_REPO" root --ignore-working-copy &>/dev/null; then
+        echo "No jj repo found in $CONTAINER"
+        exit 1
+    fi
+fi
+
+if [ -z "$BRANCH" ] && [ -z "$PR" ]; then
+    PR=$(gh pr list -R "$REPO" -L 200 \
+        --json number,title,headRefName,author,isDraft \
+        --template '{{range .}}{{.number}}{{"\t"}}{{if .isDraft}}[draft] {{end}}{{.title}}{{"\t"}}{{.author.login}}{{"\t"}}{{.headRefName}}{{"\n"}}{{end}}' \
+        | column -t -s $'\t' \
+        | fzf --prompt "Select PR to review: " \
+        | awk '{print $1}')
+    [ -z "$PR" ] && exit 0
+fi
+
+if [ -n "$PR" ]; then
+    read -r BRANCH IS_FORK < <(gh pr view "$PR" -R "$REPO" --json headRefName,isCrossRepository -q '.headRefName + " " + (.isCrossRepository | tostring)')
+    if [ "$IS_FORK" == "true" ]; then
+        echo "PR #$PR is from a fork, which jj can't fetch from origin"
+        exit 1
+    fi
+fi
+
+REV="\"$BRANCH\"@origin"
+WS_NAME=$(basename "$BRANCH")
+WS_DIR="$CONTAINER/reviews/$BRANCH"
+
+gum spin --title "Fetching $BRANCH" --show-output -- \
+    jj -R "$JJ_REPO" git fetch --quiet --remote origin --branch "exact:\"$BRANCH\""
+
+EXISTING=$(jj -R "$JJ_REPO" workspace list --ignore-working-copy -T 'name ++ "\t" ++ self.root() ++ "\n"' \
+    | awk -F'\t' -v n="$WS_NAME" '$1==n{print $2}')
+
+if [ -n "$EXISTING" ]; then
+    WS_DIR=$EXISTING
+    if [ -n "$(jj -R "$WS_DIR" log -r '@ & empty() & description(exact:"")' --no-graph -T 'change_id')" ]; then
+        jj -R "$WS_DIR" new "$REV" --quiet
+    else
+        echo "Workspace $WS_NAME has local changes, not moving it to the latest $BRANCH"
+    fi
+else
+    mkdir -p "$(dirname "$WS_DIR")"
+    jj -R "$JJ_REPO" workspace add --quiet --name "$WS_NAME" -r "$REV" "$WS_DIR"
+fi
+
+echo "$WS_DIR"
+
+if $OPEN_SESSION; then
+    ~/.bin/tmux-sessionizer "$WS_DIR"
+fi
