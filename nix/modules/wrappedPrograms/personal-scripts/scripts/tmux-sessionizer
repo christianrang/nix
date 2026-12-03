@@ -3,8 +3,10 @@
 # copied from https://github.com/ThePrimeagen
 
 if [[ -z $DEVPATHS ]]; then
-    DEVPATHS=`fd --exact-depth=3 --base-directory ~/progdev/ | rg -P '^(?!jj|go).*'`
-    DEVPATHS+=`fd --exact-depth=3 --base-directory ~/progdev/jj`
+    jj_paths=`fd --exact-depth=3 --base-directory ~/progdev/jj`
+    git_paths=`fd --exact-depth=3 --base-directory ~/progdev/ | rg -P '^(?!jj|go).*'`
+    # jj listed first so dedupe drops the git copy (including bare <name>.git clones)
+    DEVPATHS=`printf "%s\n%s\n" "$jj_paths" "$git_paths" | awk '{k=$0; sub(/\.git\/$/, "/", k)} !seen[k]++'`
 fi
 
 used_jj=false
