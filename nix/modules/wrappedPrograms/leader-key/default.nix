@@ -21,6 +21,35 @@
 
       hmApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
       app = name: "${hmApps}/${name}.app";
+
+      # rig is installed via `go install`, not nix.
+      rigOpen = pkgs.writeShellApplication {
+        name = "rig-open";
+        runtimeInputs = [ pkgs.choose-gui pkgs.gawk ];
+        text = ''
+          export PATH="$HOME/progdev/go/bin:$PATH"
+          # Bare <slug>.localhost hosts are each worktree's primary service.
+          # choose exits 1 on cancel, which Leader Key reports as a failure.
+          choice=$(rig routes \
+            | awk 'NR>1 && $3=="up" && $1 ~ /^https:\/\/[^.]+\.localhost$/ {print $4 "/" $5 "  " $1}' \
+            | choose -p "rig worktree") || exit 0
+          open -a "${app "Brave Browser"}" "$(awk '{print $NF}' <<<"$choice")"
+        '';
+      };
+
+      rigStart = pkgs.writeShellApplication {
+        name = "rig-start";
+        runtimeInputs = [ pkgs.choose-gui pkgs.gawk pkgs.fd pkgs.jq ];
+        text = ''
+          BRAVE="${app "Brave Browser"}"
+        '' + builtins.readFile ./rig-start.sh;
+      };
+
+      rigKill = pkgs.writeShellApplication {
+        name = "rig-kill";
+        runtimeInputs = [ pkgs.choose-gui pkgs.gawk pkgs.fd pkgs.jq ];
+        text = builtins.readFile ./rig-kill.sh;
+      };
     in
     {
       options.leaderKey.actions = lib.mkOption {
@@ -59,10 +88,10 @@
           expandGroupsInCheatsheet = false;
         };
 
-        # The app doesn't watch config.json, so nudge it if it's running.
-        home.activation.reloadLeaderKey = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          if /usr/bin/pgrep -xq "Leader Key"; then
-            run /usr/bin/open -g "leaderkey://config-reload"
+        # The app doesn't watch config.json and its reload URL is unreliable.
+        home.activation.restartLeaderKey = lib.hm.dag.entryAfter [ "linkGeneration" "setupLaunchAgents" ] ''
+          if /bin/launchctl print "gui/$(id -u)/org.nix-community.home.leader-key" &>/dev/null; then
+            run /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.leader-key"
           fi
         '';
 
@@ -136,6 +165,38 @@
                 type = "command";
                 label = "New Incognito";
                 value = ''open -na "${app "Brave Browser"}" --args --incognito'';
+              }
+            ];
+          }
+          {
+            key = "d";
+            type = "group";
+            label = "Dev";
+            actions = [
+              {
+                key = "r";
+                type = "group";
+                label = "rig";
+                actions = [
+                  {
+                    key = "f";
+                    type = "command";
+                    label = "Open frontend";
+                    value = "${rigOpen}/bin/rig-open";
+                  }
+                  {
+                    key = "s";
+                    type = "command";
+                    label = "Start and open";
+                    value = "${rigStart}/bin/rig-start";
+                  }
+                  {
+                    key = "k";
+                    type = "command";
+                    label = "Kill";
+                    value = "${rigKill}/bin/rig-kill";
+                  }
+                ];
               }
             ];
           }
