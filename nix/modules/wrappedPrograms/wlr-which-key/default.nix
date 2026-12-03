@@ -94,6 +94,23 @@
             ];
           }
           {
+            key = "d";
+            desc = "Dev";
+            submenu = [
+              {
+                key = "g";
+                desc = "git";
+                submenu = [
+                  {
+                    key = "c";
+                    desc = "Clone";
+                    cmd = "$HOME/.bin/gclone -f wofi";
+                  }
+                ];
+              }
+            ];
+          }
+          {
             key = "p";
             desc = "Power";
             submenu = [

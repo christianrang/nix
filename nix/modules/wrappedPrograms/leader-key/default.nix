@@ -198,6 +198,20 @@
                   }
                 ];
               }
+              {
+                key = "g";
+                type = "group";
+                label = "git";
+                actions = [
+                  {
+                    key = "c";
+                    type = "command";
+                    label = "Clone";
+                    # Login shell for PATH, since Leader Key runs commands with a bare one.
+                    value = ''/bin/zsh -lic "$HOME/.bin/gclone -f choose" </dev/null'';
+                  }
+                ];
+              }
             ];
           }
           {
