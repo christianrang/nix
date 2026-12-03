@@ -1,8 +1,8 @@
 { inputs, self, ... }: {
-  flake.modules.personal-scripts = { pkgs, ... }: {
+  flake.modules.personal-scripts = { pkgs, lib, ... }: {
     home.packages = with pkgs; [
         fd
-    ];
+    ] ++ lib.optional stdenv.hostPlatform.isDarwin choose-gui;
     home.file = {
       ".bin/gclone".source = ./scripts/gclone;
       ".bin/greview".source = ./scripts/greview;

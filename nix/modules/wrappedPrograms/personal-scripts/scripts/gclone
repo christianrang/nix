@@ -7,16 +7,6 @@ REPO_LIST_CACHE_DIR="$HOME/.cache/gclone"
 REPO_LIST_CACHE="$REPO_LIST_CACHE_DIR/repo_list_cache"
 DEFAULT_DIR="$HOME/progdev/jj/github.com"
 
-if [[ `uname` == "Darwin" ]]; then
-  # jq="/opt/homebrew/bin/jq"
-  # gh="/opt/homebrew/bin/gh"
-  gh="/Users/christian.rang/.nix-profile/bin/gh"
-  jq="/usr/bin/jq"
-elif [[ `uname` == "Linux" ]]; then
-  jq="/usr/bin/jq"
-  gh="/usr/bin/gh"
-fi
-
 if [ ! -d $REPO_LIST_CACHE_DIR ]; then
   mkdir -p $REPO_LIST_CACHE_DIR
 fi
@@ -34,7 +24,16 @@ Command:
 
 Flags:
   -r, --repo                 Sets the target repo to be pulled from Github
+  -f, --fuzzer <name>        Picker for the repo list: fzf (default), wofi, or choose
 "
+
+function notify() {
+  if [[ `uname` == "Darwin" ]]; then
+    osascript -e "display notification \"$1\" with title \"gclone\""
+  elif command -v notify-send &>/dev/null; then
+    notify-send gclone "$1"
+  fi
+}
 
 function cache_repo_list() {
   printf "%s\n" "${REPOLIST[@]}" > $REPO_LIST_CACHE
@@ -47,14 +46,15 @@ function get_repolist() {
     IFS=$SAVEIFS
 
     if [ ${#REPOLIST[@]} -lt 2 ]; then
-        REPOLIST=$($gh repo list christianrang -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
+        REPOLIST=$(gh repo list christianrang -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
         REPOLIST+=$(printf ' ')
-        REPOLIST+=$($gh repo list runreveal -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
+        REPOLIST+=$(gh repo list runreveal -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
         cache_repo_list $REPOLIST
     fi
 }
 
 DIR=$DEFAULT_DIR
+FUZZER=fzf
 
 while true;
 do
@@ -64,15 +64,19 @@ do
           exit 0
           ;;
         "update-cache")
-            REPOLIST=$($gh repo list christianrang -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
+            REPOLIST=$(gh repo list christianrang -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
             REPOLIST+=$(printf ' ')
-            REPOLIST+=$($gh repo list runreveal -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
+            REPOLIST+=$(gh repo list runreveal -L 10000 --json name,owner | jq -r '.[] | .name as $repo_name | .owner.login as $org | $org + "/" + $repo_name | @text')
             echo $REPOLIST
             cache_repo_list
             exit 0
             ;;
         "-r"|"--repo")
             REPO=$2
+            shift 2
+            ;;
+        "-f"|"--fuzzer")
+            FUZZER=$2
             shift 2
             ;;
         "")
@@ -86,9 +90,27 @@ do
     esac
 done
 
-if [ -z $REPO ]; then
+function pick() {
+  local prompt="Select repo to clone: "
+  case $FUZZER in
+    fzf) fzf --prompt "$prompt" ;;
+    wofi) wofi --dmenu --insensitive --prompt "$prompt" ;;
+    choose) choose -p "$prompt" ;;
+  esac
+}
+
+case $FUZZER in
+  fzf|wofi|choose) ;;
+  *)
+    echo "Unknown fuzzer: '$FUZZER' (expected fzf, wofi, or choose)"
+    exit 1
+    ;;
+esac
+
+if [ -z "$REPO" ]; then
   get_repolist
-  REPO=$(printf "%s\n" "${REPOLIST[@]}" | fzf --prompt "Select repo to clone: ")
+  REPO=$(printf "%s\n" "${REPOLIST[@]}" | pick) || exit 0
+  [ -z "$REPO" ] && exit 0
 fi
 
 CONTAINER="$DIR/$REPO"
@@ -97,12 +119,24 @@ TARGET="$CONTAINER/$(basename "$REPO")"
 
 if [ -d "$TARGET" ]; then
   echo "$TARGET already exists"
+  [ -t 1 ] || notify "$TARGET already exists"
   exit 1
 fi
 
 mkdir -p "$CONTAINER/workspaces" "$CONTAINER/reviews"
-gum spin --title "Getting $REPO" --show-output -- jj git clone --colocate --quiet "git@github.com:$REPO" "$TARGET"
+clone=(jj git clone --colocate --quiet "git@github.com:$REPO" "$TARGET")
+if [ -t 1 ]; then
+  gum spin --title "Getting $REPO" --show-output -- "${clone[@]}"
+else
+  # Launched from a hotkey, so there's no terminal to show progress or errors in.
+  notify "Cloning $REPO…"
+  if ! out=$("${clone[@]}" 2>&1); then
+    notify "Clone of $REPO failed: $out"
+    exit 1
+  fi
+  notify "Cloned $REPO"
+fi
 
-(cd "$TARGET" && $gh repo set-default "$REPO" &>/dev/null) || true
+(cd "$TARGET" && gh repo set-default "$REPO" &>/dev/null) || true
 
 echo "$TARGET"
