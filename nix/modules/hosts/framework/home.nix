@@ -71,6 +71,8 @@ in
         signal-desktop
         discord
         zathura
+
+        openhue-cli
       ]);
 
     # TODO: This should be only on linux

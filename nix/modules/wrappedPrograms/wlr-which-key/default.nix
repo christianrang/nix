@@ -13,6 +13,23 @@
         anchor = "center";
         menu = [
           {
+            key = "l";
+            desc = "lights";
+            submenu = [
+              {
+                key = "s";
+                desc = "scenes";
+                submenu = [
+                  {
+                    key = "h";
+                    desc = "high";
+                    cmd = "openhue set scene High";
+                  }
+                ];
+              }
+            ];
+          }
+          {
             key = "t";
             desc = "Terminal";
             submenu = [
@@ -56,7 +73,18 @@
               {
                 key = "c";
                 desc = "chess.com";
-                cmd = "brave --new-window https://chess.com";
+                submenu = [
+                  {
+                    key = "n";
+                    desc = "New Window";
+                    cmd = "brave --new-window https://chess.com";
+                  }
+                  {
+                    key = "c";
+                    desc = "Current window";
+                    cmd = "brave https://chess.com";
+                  }
+                ];
               }
               {
                 key = "p";
