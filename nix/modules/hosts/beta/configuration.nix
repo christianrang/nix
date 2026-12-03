@@ -10,7 +10,30 @@
 
   # The NixOS configuration, formerly the bare /etc/nixos/configuration.nix.
   flake.nixosModules.betaModule = { config, pkgs, ... }: {
-    home-manager.users.crang = self.homeModules.crangModule;
+
+
+home-manager.users.crang = {
+  imports = [ self.homeModules.crangModule ];
+
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "wofi-steam";
+      runtimeInputs = [ pkgs.wofi pkgs.gawk pkgs.coreutils ];
+      text = builtins.readFile ./wofi-steam.sh;
+    })
+  ];
+
+  programs.wlr-which-key.settings.menu = [
+    {
+      key = "s";
+      desc = "Steam";
+      submenu = [
+        { key = "s"; desc = "Open Steam"; cmd = "steam"; }
+        { key = "f"; desc = "Find game"; cmd = "wofi-steam"; }
+      ];
+    }
+  ];
+};
 
     imports = [ self.nixosModules.betaHardware ];
 

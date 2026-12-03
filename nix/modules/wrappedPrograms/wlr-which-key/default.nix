@@ -3,7 +3,7 @@
     programs.wlr-which-key = {
       enable = pkgs.stdenv.hostPlatform.isLinux;
       settings = {
-        font = "Hack Nerd Font 12";
+        font = "Hack Nerd Font 20";
         background = "#1e1e2ed0"; # catppuccin mocha
         color = "#cdd6f4";
         border = "#89b4fa";
@@ -25,6 +25,22 @@
                 key = "n";
                 desc = "No tmux";
                 cmd = "ghostty";
+              }
+            ];
+          }
+          {
+            key = "m";
+            desc = "Messaging";
+            submenu = [
+              {
+                key = "d";
+                desc = "discord";
+                cmd = "discord";
+              }
+              {
+                key = "s";
+                desc = "signal";
+                cmd = "signal-desktop";
               }
             ];
           }
@@ -60,18 +76,13 @@
               }
               {
                 key = "s";
-                desc = "Suspend";
-                cmd = "systemctl suspend";
+                desc = "Shutdown";
+                cmd = "systemctl poweroff";
               }
               {
                 key = "r";
                 desc = "Reboot";
                 cmd = "systemctl reboot";
-              }
-              {
-                key = "o";
-                desc = "Power off";
-                cmd = "systemctl poweroff";
               }
             ];
           }
