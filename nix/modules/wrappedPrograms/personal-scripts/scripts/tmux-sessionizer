@@ -15,6 +15,7 @@ if [[ $# -eq 1 ]]; then
     selected=$1
 else
     selected_suffix=$(printf "%s\n" "${DEVPATHS[@]}" | fzf)
+    [[ -z $selected_suffix ]] && exit 0
     selected_jj=$(printf "%s\n" "$selected_suffix" | awk "{print \"${HOME}/progdev/jj/\" \$1}")
     
     if [ -d $selected_jj ]; then
@@ -40,6 +41,7 @@ worktrees=`git worktree list 2>/dev/null`
 
 if [ "$(printf "%s" "$worktrees" | awk '{print $1}')/" != $selected ] && [ -z $1 ] && ! $used_jj; then
     selected_worktree=`printf "%s" "$worktrees" | fzf`
+    [[ -z $selected_worktree ]] && exit 0
     worktree_name=`printf "${selected_worktree}" | awk '{print $3}' | tr -d "[]"`
     selected_name="$(basename "$selected" | tr . _)/${worktree_name}"
     selected=$(printf "%s" "$selected_worktree" | awk '{print $1}')
@@ -55,11 +57,10 @@ if $used_jj && [ -z $1 ]; then
     if [ $(printf "%s\n" "$workspaces" | grep -c .) -gt 1 ]; then
         selected_workspace=`printf "%s\n" "$workspaces" | fzf --delimiter='\t' --with-nth=1`
         workspace_name=`printf "%s" "$selected_workspace" | cut -f1`
-        if [ -n "$workspace_name" ]; then
-            selected=`printf "%s" "$selected_workspace" | cut -f2`
-            if [ "$workspace_name" != "default" ]; then
-                selected_name="${selected_name}_$(printf "%s" "$workspace_name" | tr .: __)"
-            fi
+        [[ -z $workspace_name ]] && exit 0
+        selected=`printf "%s" "$selected_workspace" | cut -f2`
+        if [ "$workspace_name" != "default" ]; then
+            selected_name="${selected_name}_$(printf "%s" "$workspace_name" | tr .: __)"
         fi
     fi
 fi
