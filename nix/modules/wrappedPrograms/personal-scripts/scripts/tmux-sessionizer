@@ -66,6 +66,16 @@ if $used_jj && [ -z $1 ]; then
 fi
 popd > /dev/null
 
+if [[ -n $HERDR_SOCKET_PATH || -n $HERDR_PANE_ID ]]; then
+    workspace_id=$(herdr workspace list | jq -r --arg l "$selected_name" '.result.workspaces[] | select(.label == $l) | .workspace_id' | head -n1)
+    if [[ -n $workspace_id ]]; then
+        herdr workspace focus "$workspace_id" > /dev/null
+    else
+        herdr workspace create --cwd "$selected" --label "$selected_name" --focus > /dev/null
+    fi
+    exit 0
+fi
+
 if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
     tmux new-session -s $selected_name -c $selected
     exit 0

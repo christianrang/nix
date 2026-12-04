@@ -10,6 +10,7 @@
       self.modules.neovim
       self.modules.personal-scripts
       self.modules.tmux
+      self.modules.herdr
       self.modules.zsh
       self.modules.git
       self.modules.utilities

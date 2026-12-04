@@ -1,0 +1,83 @@
+# Mirrors tmux.conf where herdr has an equivalent
+onboarding = false
+
+[theme]
+name = "catppuccin"
+
+[keys]
+prefix = "ctrl+b"
+
+split_vertical = "prefix+%"
+split_horizontal = "prefix+\""
+
+# tmux-style copy mode key; frees prefix+e for the editor
+edit_scrollback = "prefix+["
+# prefix+N is taken by the vaults sessionizer
+new_workspace = "prefix+shift+c"
+
+[[keys.command]]
+key = "prefix+m"
+type = "shell"
+command = "~/.bin/tmux-sessionizer ~"
+description = "workspace: ~"
+
+[[keys.command]]
+key = "prefix+shift+m"
+type = "shell"
+command = "~/.bin/tmux-sessionizer ~/.config"
+description = "workspace: ~/.config"
+
+[[keys.command]]
+key = "prefix+shift+n"
+type = "shell"
+command = "~/.bin/tmux-sessionizer ~/vaults"
+description = "workspace: ~/vaults"
+
+[[keys.command]]
+key = "prefix+ctrl+f"
+type = "popup"
+command = "~/.bin/tmux-sessionizer"
+description = "sessionizer"
+width = "80%"
+height = "80%"
+
+[[keys.command]]
+key = "prefix+ctrl+g"
+type = "popup"
+command = "~/.bin/gclone"
+description = "gclone"
+width = "80%"
+height = "80%"
+
+[[keys.command]]
+key = "prefix+shift+k"
+type = "popup"
+command = "~/.bin/gclone"
+description = "gclone"
+width = "80%"
+height = "80%"
+
+[[keys.command]]
+key = "prefix+e"
+type = "pane"
+command = "${EDITOR:-nvim}"
+description = "editor"
+
+[[keys.command]]
+key = "prefix+ctrl+e"
+type = "pane"
+command = "${EDITOR:-nvim}"
+description = "editor"
+
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+command = "exec \"${SHELL:-sh}\""
+description = "scratch shell"
+width = "80%"
+height = "80%"
+
+[ui]
+tab_bar_position = "bottom"
+tab_bar_right = [{ type = "hostname" }]
+prompt_new_tab_name = false
