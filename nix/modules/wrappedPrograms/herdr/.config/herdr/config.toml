@@ -15,6 +15,10 @@ edit_scrollback = "prefix+["
 # prefix+N is taken by the vaults sessionizer
 new_workspace = "prefix+shift+c"
 
+# tmux-style session picker on prefix+s
+goto = ["prefix+s", "prefix+g"]
+settings = "prefix+comma"
+
 [[keys.command]]
 key = "prefix+m"
 type = "shell"
