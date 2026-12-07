@@ -15,9 +15,25 @@ Flags:
   -p, --pr <number>          PR number to check out (defaults to fzf picker)
   -b, --branch <branch>      Remote branch to check out instead of a PR
   -n, --no-session           Don't open a tmux session for the workspace
+  -f, --fuzzer <name>        Picker for repos and PRs: fzf (default), wofi, or choose
 "
 
 OPEN_SESSION=true
+FUZZER=fzf
+
+function notify() {
+    if [[ `uname` == "Darwin" ]]; then
+        osascript -e "display notification \"$1\" with title \"greview\""
+    elif command -v notify-send &>/dev/null; then
+        notify-send greview "$1"
+    fi
+}
+
+function fail() {
+    echo "$1"
+    [ -t 1 ] || notify "$1"
+    exit 1
+}
 
 while [ $# -gt 0 ]; do
     case $1 in
@@ -37,6 +53,10 @@ while [ $# -gt 0 ]; do
             BRANCH=$2
             shift 2
             ;;
+        "-f"|"--fuzzer")
+            FUZZER=$2
+            shift 2
+            ;;
         "-n"|"--no-session")
             OPEN_SESSION=false
             shift
@@ -49,12 +69,25 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+function pick() {
+    case $FUZZER in
+        fzf) fzf --prompt "$1" ;;
+        wofi) wofi --dmenu --insensitive --prompt "$1" ;;
+        choose) choose -p "$1" ;;
+    esac
+}
+
+case $FUZZER in
+    fzf|wofi|choose) ;;
+    *) fail "Unknown fuzzer: '$FUZZER' (expected fzf, wofi, or choose)" ;;
+esac
+
 if [ -z "$REPO" ]; then
     ws_root=$(jj workspace root --ignore-working-copy 2>/dev/null || true)
     if [[ -n "$ws_root" && "$ws_root" == "$DEFAULT_DIR"/* ]]; then
         REPO=$(echo "${ws_root#"$DEFAULT_DIR/"}" | cut -d/ -f1-2)
     else
-        REPO=$(fd --exact-depth=2 --type d --base-directory "$DEFAULT_DIR" | sed 's:/$::' | fzf --prompt "Select repo to review: ")
+        REPO=$(fd --exact-depth=2 --type d --base-directory "$DEFAULT_DIR" | sed 's:/$::' | pick "Select repo to review: ") || exit 0
     fi
 fi
 
@@ -66,8 +99,7 @@ JJ_REPO=$CONTAINER
 if ! jj -R "$JJ_REPO" root --ignore-working-copy &>/dev/null; then
     JJ_REPO="$CONTAINER/$(basename "$CONTAINER")"
     if ! jj -R "$JJ_REPO" root --ignore-working-copy &>/dev/null; then
-        echo "No jj repo found in $CONTAINER"
-        exit 1
+        fail "No jj repo found in $CONTAINER"
     fi
 fi
 
@@ -76,16 +108,15 @@ if [ -z "$BRANCH" ] && [ -z "$PR" ]; then
         --json number,title,headRefName,author,isDraft \
         --template '{{range .}}{{.number}}{{"\t"}}{{if .isDraft}}[draft] {{end}}{{.title}}{{"\t"}}{{.author.login}}{{"\t"}}{{.headRefName}}{{"\n"}}{{end}}' \
         | column -t -s $'\t' \
-        | fzf --prompt "Select PR to review: " \
-        | awk '{print $1}')
+        | pick "Select PR to review: " \
+        | awk '{print $1}') || exit 0
     [ -z "$PR" ] && exit 0
 fi
 
 if [ -n "$PR" ]; then
     read -r BRANCH IS_FORK < <(gh pr view "$PR" -R "$REPO" --json headRefName,isCrossRepository -q '.headRefName + " " + (.isCrossRepository | tostring)')
     if [ "$IS_FORK" == "true" ]; then
-        echo "PR #$PR is from a fork, which jj can't fetch from origin"
-        exit 1
+        fail "PR #$PR is from a fork, which jj can't fetch from origin"
     fi
 fi
 
@@ -93,8 +124,13 @@ REV="\"$BRANCH\"@origin"
 WS_NAME=$(basename "$BRANCH")
 WS_DIR="$CONTAINER/reviews/$BRANCH"
 
-gum spin --title "Fetching $BRANCH" --show-output -- \
-    jj -R "$JJ_REPO" git fetch --quiet --remote origin --branch "exact:\"$BRANCH\""
+fetch=(jj -R "$JJ_REPO" git fetch --quiet --remote origin --branch "exact:\"$BRANCH\"")
+if [ -t 1 ]; then
+    gum spin --title "Fetching $BRANCH" --show-output -- "${fetch[@]}"
+else
+    notify "Fetching $BRANCH…"
+    out=$("${fetch[@]}" 2>&1) || fail "Fetch of $BRANCH failed: $out"
+fi
 
 EXISTING=$(jj -R "$JJ_REPO" workspace list --ignore-working-copy -T 'name ++ "\t" ++ self.root() ++ "\n"' \
     | awk -F'\t' -v n="$WS_NAME" '$1==n{print $2}')
@@ -113,6 +149,15 @@ fi
 
 echo "$WS_DIR"
 
-if $OPEN_SESSION; then
+if ! $OPEN_SESSION; then
+    exit 0
+fi
+
+if [ -t 1 ]; then
     ~/.bin/tmux-sessionizer "$WS_DIR"
+elif [[ `uname` == "Darwin" ]]; then
+    # Launched from a hotkey, so open a terminal to attach the session in.
+    open -na "$HOME/Applications/Home Manager Apps/Alacritty.app" --args -e /usr/bin/env zsh -ic "~/.bin/tmux-sessionizer '$WS_DIR'"
+else
+    alacritty -e zsh -ic "~/.bin/tmux-sessionizer '$WS_DIR'" &>/dev/null &
 fi
