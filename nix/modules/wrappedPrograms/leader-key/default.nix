@@ -210,6 +210,12 @@
                     # Login shell for PATH, since Leader Key runs commands with a bare one.
                     value = ''/bin/zsh -lic "$HOME/.bin/gclone -f choose" </dev/null'';
                   }
+                  {
+                    key = "r";
+                    type = "command";
+                    label = "Review PR";
+                    value = ''/bin/zsh -lic "$HOME/.bin/greview -f choose" </dev/null'';
+                  }
                 ];
               }
             ];

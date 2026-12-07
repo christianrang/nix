@@ -111,6 +111,11 @@
                     desc = "Clone";
                     cmd = "$HOME/.bin/gclone -f wofi";
                   }
+                  {
+                    key = "r";
+                    desc = "Review PR";
+                    cmd = "$HOME/.bin/greview -f wofi";
+                  }
                 ];
               }
             ];
