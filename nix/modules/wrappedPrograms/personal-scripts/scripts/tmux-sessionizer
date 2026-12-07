@@ -33,7 +33,6 @@ fi
 
 
 selected_name=$(basename "$selected" | tr . _)
-tmux_running=$(pgrep tmux)
 
 pushd $selected > /dev/null
 
@@ -76,8 +75,8 @@ if [[ -n $HERDR_SOCKET_PATH || -n $HERDR_PANE_ID ]]; then
     exit 0
 fi
 
-if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-    tmux new-session -s $selected_name -c $selected
+if [[ -z $TMUX ]]; then
+    tmux new-session -A -s $selected_name -c $selected
     exit 0
 fi
 
