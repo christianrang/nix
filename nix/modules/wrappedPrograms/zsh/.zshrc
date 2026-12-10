@@ -63,7 +63,19 @@ alias nix-shell="nix-shell --run 'zsh'"
 alias tyrd='tmux neww -c "#{pane_current_path}" "yarn run dev"'
 alias tgrm='tmux neww -c "#{pane_current_path}" "go run ./cmd/*/main.go && sleep 10"'
 alias tdbg='tmux neww -c "#{pane_current_path}" "/home/crang/.asdf/installs/golang/1.20.7/packages/bin/dlv debug ./cmd/*/main.go && sleep 10"'
-alias tw='tmux neww -c "#{pane_current_path}"'
+# Prefer tmux when set so tmux nested inside Rex still opens a tmux window
+tw() {
+  if [ -n "$TMUX" ]; then
+    tmux neww -c "$PWD" "$@"
+  elif [ -n "$REX_BLOCK" ] && [ $# -gt 0 ]; then
+    rex window new -c "$PWD" --interactive -- "$@"
+  elif [ -n "$REX_BLOCK" ]; then
+    rex window new -c "$PWD"
+  else
+    echo "tw: not in tmux or rex" >&2
+    return 1
+  fi
+}
 
 alias glow="glow -p"
 
