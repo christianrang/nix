@@ -16,6 +16,7 @@ in {
       self.modules.desktop
       self.modules.mac
       self.modules.jujutsu
+      self.modules.rex
       inputs.runreveal-dots.homeManagerModules.default
     ];
 
