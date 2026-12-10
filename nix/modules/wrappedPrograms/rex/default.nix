@@ -35,6 +35,7 @@
         enable = true;
         # ~/.ssh/config isn't home-manager managed; `rex terminfo setup` adds the guard there.
         sshGuard = false;
+        config = ./.config/rex/init.lua;
       };
 
       home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin rexApp;
