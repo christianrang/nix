@@ -26,8 +26,8 @@
                     cmd = "openhue set scene High";
                   }
                   {
-                    key = "s";
-                    desc = "search";
+                    key = "f";
+                    desc = "Find scene";
                     cmd = " openhue set scene \"`openhue get scene --json | jq -r '.[].Name' | sort | uniq | wofi --matching fuzzy -d --insensitive`\"";
                   }
                 ];
