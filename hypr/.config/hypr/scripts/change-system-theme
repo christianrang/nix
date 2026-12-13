@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+source $HOME/.config/hypr/scripts/change-system-theme-scripts/updaters.sh
+
+WALLPAPER=`ls ~/Pictures/wallpapers/ | wofi --dmenu --matching fuzzy`
+WALLPAPER_FILE_ONLY=`echo $WALLPAPER | awk -F '/' '{print $NF}'`
+THEME=""
+
+case $WALLPAPER_FILE_ONLY in
+  "catppuccin-sushi_keyswitch.jpg")
+    THEME="catppuccin"
+    ;;
+  "anime-girl-red-eyes-tattoo.jpg")
+    THEME="tokyonight"
+    ;;
+  "catppuccin-vibrant_gate.png")
+    THEME="catppuccin"
+    ;;
+  "catppuccin-sakura_tree.png")
+    THEME="catppuccin"
+    ;;
+  "catppuccin-error_iso.png")
+    THEME="catppuccin"
+    ;;
+  "catppuccin-dark_cat_rosewater.png")
+    THEME="catppuccin"
+    ;;
+  "angel-wings-anime-girl-pink-hair.jpg")
+    THEME="gruvbox"
+    ;;
+  "tokyonight-keyswitch.png")
+    THEME="tokyonight"
+    ;;
+  "tokyonight-chick.png")
+    THEME="tokyonight"
+    ;;
+  "tokyonight-neon-tokyo.png")
+    THEME="tokyonight"
+    ;;
+  "gruvbox-robo-chick.png")
+    THEME="gruvbox"
+    ;;
+  "gruvbox-smile.jpg")
+    THEME="gruvbox"
+    ;;
+  "gruvbox-dark-chick.png")
+    THEME="gruvbox"
+    ;;
+esac
+
+update_eww $THEME
+update_wofi $THEME
+update_alacritty $THEME
+
+hyprctl hyprpaper wallpaper ,~/Pictures/wallpapers/$WALLPAPER,cover

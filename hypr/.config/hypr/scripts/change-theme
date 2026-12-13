@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+THEME=`printf "catppuccin\ntokyonight" | wofi --dmenu`
+
+case $THEME in
+  "catppuccin")
+    ln -sf ~/.config/eww/themes/catppuccin-mocha.scss ~/.config/eww/themes/theme.scss
+    ;;
+  "tokyonight")
+    ln -sf ~/.config/eww/themes/tokyonight.scss ~/.config/eww/themes/theme.scss
+    ;;
+esac

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+# If there is another monitor plugged into the laptop and we close the lid we
+# will want to turn of the monitor, since it is unusable.
+# Otherwise we'll want to lock the screen
+
+if [ `hyprctl monitors -j | jq '. | length'` -gt 1 ]; then 
+    hyprctl keyword monitor "eDP-1, disable"
+else
+    hyprlock
+fi
