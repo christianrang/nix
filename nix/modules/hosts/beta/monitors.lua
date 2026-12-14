@@ -1,4 +1,3 @@
--- Samsung Odyssey G60SD, left
 hl.monitor({
     output   = "desc:Samsung Electric Company Odyssey G60SD HNAX603705",
     mode     = "2560x1440@360",
@@ -6,7 +5,6 @@ hl.monitor({
     scale    = "1",
 })
 
--- 4K HDMI display, right
 hl.monitor({
     output   = "desc:XXX HDMI 0x00000067",
     mode     = "3840x2160@60",

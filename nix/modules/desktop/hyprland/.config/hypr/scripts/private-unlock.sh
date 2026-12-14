@@ -6,7 +6,7 @@ set -euo pipefail
 exec 9>"$XDG_RUNTIME_DIR/private-unlock.lock"
 flock -n 9 || exit 0
 
-hash=$(<"$HOME/.config/hypr/scripts/private.hash")
+hash=$(<"$HOME/.config/private-workspace.hash")
 salt=$(cut -d'$' -f3 <<<"$hash")
 pw=$(zenity --password --title="Private workspace") || exit 1
 
