@@ -14,6 +14,7 @@
 
 home-manager.users.crang = {
   imports = [ self.homeModules.crangModule ];
+  hyprlandModule.monitors = ./monitors.lua;
 
   home.packages = [
     (pkgs.writeShellApplication {

@@ -18,6 +18,11 @@
   flake.modules.hyprlandModule = { pkgs, config, ... }: {
     options = {
       hyprlandModule.enable = lib.mkEnableOption "Enable Hyprland Module";
+      hyprlandModule.monitors = lib.mkOption {
+        type = lib.types.path;
+        default = pkgs.writeText "monitors.lua" "";
+        description = "Lua file with this host's monitor rules.";
+      };
     };
 
     config = lib.mkIf config.hyprlandModule.enable {
@@ -36,6 +41,7 @@
         source = ./.config/hypr;
         recursive = true;
       };
+      xdg.configFile."hypr/config/monitors.lua".source = config.hyprlandModule.monitors;
     };
   };
 }

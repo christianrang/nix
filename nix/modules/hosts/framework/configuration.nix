@@ -11,7 +11,10 @@
   # This is your configuration.nix, a place where you configure your system
   # You can place it in a separate file.
   flake.nixosModules.frameworkModule = { pkgs, ... }: {
-    home-manager.users.crang = self.homeModules.crangModule;
+    home-manager.users.crang = {
+      imports = [ self.homeModules.crangModule ];
+      hyprlandModule.monitors = ./monitors.lua;
+    };
 
     imports = [ self.nixosModules.myMachineHardware ];
 

@@ -25,13 +25,8 @@ hl.monitor({
     scale    = "auto",
 })
 
--- See https://wiki.hypr.land/configuring/core/monitors/
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "preferred",
-    position = "auto",
-    scale    = "1.5",
-})
+-- Per-host rules, set through hyprlandModule.monitors in Nix.
+require("config.monitors")
 
 
 
