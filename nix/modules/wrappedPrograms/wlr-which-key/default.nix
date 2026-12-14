@@ -136,6 +136,22 @@
               }
             ];
           }
+          {
+            key = "o";
+            desc = "obsidian";
+            submenu = [
+              {
+                key = "o";
+                desc = "open";
+                cmd = "obsidian";
+              }
+              {
+                key = "d";
+                desc = "daily";
+                cmd = "obsidian daily";
+              }
+            ];
+          }
         ];
       };
     };
