@@ -23,7 +23,7 @@
                   {
                     key = "h";
                     desc = "high";
-                    cmd = "openhue set scene High";
+                    cmd = "openhue set scene high";
                   }
                   {
                     key = "f";
