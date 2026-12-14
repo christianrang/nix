@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+acpi | grep -Eo "Charging" >> /dev/null
+
+if [[ $? == 0 ]]; then
+    echo true
+else
+    echo false
+fi

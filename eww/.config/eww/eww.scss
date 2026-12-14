@@ -1,0 +1,108 @@
+@use "themes/theme";
+
+$main-bg-color: theme.$base;
+$main-text-color: theme.$text;
+
+* {
+  all: unset; // Unsets everything so you can style everything from scratch
+  font-family: "hack nerd font";
+  font-size: 1em;
+  color: $main-text-color;
+}
+
+.bar {
+  background-color: $main-bg-color;
+  border-radius: 10px;
+  color: $main-text-color;
+  padding: 7px;
+}
+
+.sidestuff {
+  background-color: $main-bg-color;
+  border-radius: 50px;
+  padding: 3px;
+}
+
+.sidestuff slider {
+  all: unset;
+}
+
+.metric {
+  .number {
+    color: theme.$crust;
+    font-weight: bold;
+  }
+}
+
+.metric scale trough highlight {
+  all: unset;
+  background-color: theme.$battery-bg1-default;
+  color: theme.$crust;
+  border-radius: 5px;
+}
+
+.metric scale trough {
+  all: unset;
+  background-color: theme.$battery-bg0;
+  border-radius: 5px;
+  min-height: 14px;
+  min-width: 50px;
+  margin-left: 10px;
+  margin-right: 20px;
+}
+
+.workspaces-widget {
+  border-radius: 5px;
+
+  .workspace-entry {
+    padding-left: 7px;
+    padding-right: 7px;
+    border-radius: 30px;
+  }
+
+  .fullscreen {
+    background-color: theme.$workspaces-active-highlight;
+    border-radius: 5px;
+  }
+
+  .current {
+    background-color: theme.$workspaces-active-highlight;
+    color: theme.$crust;
+  }
+
+  .empty {
+    color: $main-bg-color;
+  }
+}
+
+.battery-widget {
+  all: unset;
+
+  .number {
+    color: theme.$crust;
+    font-weight: bold;
+  }
+}
+
+.battery-widget scale trough highlight {
+  all: unset;
+
+  background-color: theme.$battery-bg1-default;
+
+  color: $main-text-color;
+  border-radius: 5px;
+}
+
+.battery-widget scale trough {
+  all: unset;
+  background-color: theme.$battery-bg0;
+  border-radius: 5px;
+  min-height: 1em;
+  min-width: 50px;
+  margin-left: 10px;
+  margin-right: 20px;
+}
+
+.low scale trough highlight {
+  background-color: theme.$battery-bg1-low;
+}

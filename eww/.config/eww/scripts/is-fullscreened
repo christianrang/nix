@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+hyprctl clients -j | jq '.[] | select(.workspace.id == 2) | select(.fullscreen == 1)'
+
+socat -u UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock - 

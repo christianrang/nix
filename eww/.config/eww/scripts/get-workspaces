@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+spaces() {
+  hyprctl workspaces -j | jq -Mc '
+    map(select(.name | startswith("special:") | not))
+    | sort_by(.id)
+    | map({id: (.id | tostring), windows})'
+}
+
+spaces
+socat -u "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" - |
+  while read -r _; do
+    spaces
+  done

@@ -1,0 +1,26 @@
+// Color theme colors
+$bg0: #282828;
+$bg1: #3c3836;
+$bg2: #504945;
+$bg3: #665c54;
+$bg4: #7c6f64;
+$fg4: #a89984;
+$bg0_h: #1d2021;
+
+// API Colors
+$base: #1d2021;
+$red: #cc241d;
+$pink: #d79921;
+$lavender: #b16286;
+$text: #ebdbb2;
+$crust: #3c3836;
+$mantle: $bg0_h;
+$green: #689d6a;
+$aqua: #689d6a;
+
+$battery-bg0: $bg4;
+$battery-bg1-low: $red;
+// $battery-bg1-default: $green;
+$battery-bg1-default: $text;
+
+$workspaces-active-highlight: $green;
