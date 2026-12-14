@@ -25,7 +25,6 @@ hl.monitor({
     scale    = "auto",
 })
 
--- Per-host rules, set through hyprlandModule.monitors in Nix.
 require("config.monitors")
 
 
