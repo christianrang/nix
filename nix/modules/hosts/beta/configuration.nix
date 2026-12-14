@@ -35,7 +35,10 @@ home-manager.users.crang = {
   ];
 };
 
-    imports = [ self.nixosModules.betaHardware ];
+    imports = [
+      self.nixosModules.betaHardware
+      self.nixosModules.hyprland
+    ];
 
     # Needed so you can keep rebuilding from this flake after the first switch.
     nix.settings.experimental-features = [ "nix-command" "flakes" ];

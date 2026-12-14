@@ -306,8 +306,8 @@ hl.bind(mainMod .. " + SHIFT + F2", hl.dsp.exec_cmd(browser .. " --incognito"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("eww open --toggle bar"))
 
 -- Move focus with mainMod + vim keybinds
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 
