@@ -39,14 +39,20 @@
             desc = "Terminal";
             submenu = [
               {
-                key = "t";
-                desc = "tmux";
-                cmd = "ghostty -e /usr/bin/env zsh -c \"tmux new-session -s $USER || tmux a\"";
-              }
-              {
                 key = "n";
-                desc = "No tmux";
-                cmd = "ghostty";
+                desc = "new terminal";
+                submenu = [
+                  {
+                    key = "t";
+                    desc = "tmux";
+                    cmd = "ghostty -e /usr/bin/env zsh -c \"tmux new-session -s $USER || tmux a\"";
+                  }
+                  {
+                    key = "n";
+                    desc = "No tmux";
+                    cmd = "ghostty";
+                  }
+                ];
               }
             ];
           }
