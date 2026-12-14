@@ -54,6 +54,8 @@
         source = ./.config/hypr;
         recursive = true;
       };
+      home.file."Pictures/wallpapers/catppuccin-sakura_tree.png".source =
+        ./wallpapers/catppuccin-sakura_tree.png;
       xdg.configFile."hypr/config/monitors.lua".source = config.hyprlandModule.monitors;
       xdg.configFile."hypr/hypridle-suspend.conf".text =
         lib.optionalString config.hyprlandModule.suspendOnIdle ''
