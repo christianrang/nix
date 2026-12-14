@@ -7,12 +7,31 @@
     # hyprland.lua starts hypridle; the service would also run under Plasma.
     services.hypridle.enable = lib.mkForce false;
 
-    environment.systemPackages = [ pkgs.kitty ];
+    security.polkit.enable = true;
+
+    # No wantedBy: hyprland.lua starts it, so it stays out of Plasma and GNOME.
+    systemd.user.services.hypr-polkit-agent = {
+      description = "Polkit authentication agent for Hyprland";
+      serviceConfig = {
+        ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+        Restart = "on-failure";
+        RestartSec = 3;
+      };
+    };
+
+    environment.systemPackages = with pkgs; [
+      kitty
+      grim
+      slurp
+      swappy
+      wl-clipboard
+    ];
   };
 
   flake.modules.hyprlandModule = { pkgs, config, ... }: {
     options = {
       hyprlandModule.enable = lib.mkEnableOption "Enable Hyprland Module";
+      hyprlandModule.suspendOnIdle = lib.mkEnableOption "suspend after 10 idle minutes";
       hyprlandModule.monitors = lib.mkOption {
         type = lib.types.path;
         default = pkgs.writeText "monitors.lua" "";
@@ -36,6 +55,13 @@
         recursive = true;
       };
       xdg.configFile."hypr/config/monitors.lua".source = config.hyprlandModule.monitors;
+      xdg.configFile."hypr/hypridle-suspend.conf".text =
+        lib.optionalString config.hyprlandModule.suspendOnIdle ''
+          listener {
+              timeout = 600
+              on-timeout = systemctl suspend
+          }
+        '';
     };
   };
 }

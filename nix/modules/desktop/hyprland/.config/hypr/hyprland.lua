@@ -55,6 +55,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("eww open bar")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart hypr-polkit-agent")
 end)
 
 
@@ -400,5 +401,6 @@ hl.window_rule({
 })
 
 hl.bind(mainMod .. "+ space", hl.dsp.exec_cmd("wlr-which-key"))
+hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
 
 require("config.private")

@@ -18,9 +18,10 @@
             :value {round((1 - (EWW_DISK["/"].free / EWW_DISK["/"].total)) * 100, 0)}
             :useNumber true
             :onchange "")
-    (battery
-            :value battery
-            :onchange "")
+    (box :visible {battery != ""}
+      (battery
+              :value {battery != "" ? battery : 0}
+              :onchange ""))
     time))
 
 
@@ -31,7 +32,7 @@
     (box :space-evenly false
       (label :text "${workspaces}${current_workspace}" :visible false)
       (for workspace in workspaces
-        (eventbox :onclick "hyprctl dispatch workspace ${workspace.id}"
+        (eventbox :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${workspace.id} })'"
           (box :class "workspace-entry ${workspace.windows > 0 ? "occupied" : "empty"}"
             (label :text "${workspace.id}" :class "workspace-entry ${workspace.id == current_workspace ? "current" : ""}" )
             )

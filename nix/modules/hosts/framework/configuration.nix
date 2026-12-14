@@ -14,9 +14,13 @@
     home-manager.users.crang = {
       imports = [ self.homeModules.crangModule ];
       hyprlandModule.monitors = ./monitors.lua;
+      hyprlandModule.suspendOnIdle = true;
     };
 
-    imports = [ self.nixosModules.myMachineHardware ];
+    imports = [
+      self.nixosModules.myMachineHardware
+      self.nixosModules.hyprland
+    ];
 
     nix.settings.experimental-features = [
       "nix-command"
@@ -60,18 +64,6 @@
       powerOnBoot = false;
     };
 
-    # ── Hyprland ─────────────────────────────────────────────────────────────────
-    programs.hyprland = {
-      enable = true;
-      xwayland.enable = true; # XWayland for legacy X11 apps
-    };
-
-    # XDG portal — required for screen sharing, file pickers, etc.
-    xdg.portal = {
-      enable = true;
-      extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
-    };
-
     # ── Display Manager ──────────────────────────────────────────────────────────
     # greetd + tuigreet is lightweight and Wayland-native
     services.greetd = {
@@ -112,7 +104,6 @@
         nerd-fonts.hack
         mpd
         brightnessctl
-        hyprpaper
       ];
     };
 
@@ -121,30 +112,15 @@
       # Wayland essentials
       wayland
       wayland-utils
-      wl-clipboard
       xwayland
 
-      # Hyprland ecosystem
+      # Desktop extras
       waybar # status bar
-      wofi # app launcher
-      mako # notification daemon
-      hyprpaper # wallpaper
-      hyprlock # screen locker
-      hypridle # idle daemon
-
-      # Terminal
-      kitty
 
       # Utilities
       brightnessctl # backlight control
       playerctl # media keys
-      grim # screenshots
-      slurp # region select
-      swappy # screenshot annotation
       networkmanagerapplet
-
-      # Polkit agent (needed for privilege escalation in GUI)
-      polkit_gnome
 
       # Fonts
       noto-fonts
@@ -162,21 +138,6 @@
     programs._1password-gui = {
       enable = true;
       polkitPolicyOwners = [ "crang" ];
-    };
-
-    # ── Polkit ────────────────────────────────────────────────────────────────────
-    security.polkit.enable = true;
-    systemd.user.services.polkit-gnome-authentication-agent-1 = {
-      description = "polkit-gnome-authentication-agent-1";
-      wantedBy = [ "graphical-session.target" ];
-      wants = [ "graphical-session.target" ];
-      after = [ "graphical-session.target" ];
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-        Restart = "on-failure";
-        RestartSec = 1;
-      };
     };
 
     services.tailscale = {
