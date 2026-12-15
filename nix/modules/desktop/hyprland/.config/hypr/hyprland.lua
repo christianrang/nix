@@ -65,8 +65,11 @@ end)
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "20")
+hl.env("HYPRCURSOR_SIZE", "16")
+hl.env("HYPRCURSOR_THEME", "Catppuccin Mocha Dark")
+
+hl.config({ xwayland = { force_zero_scaling = true } })
 
 
 -----------------------
@@ -96,17 +99,14 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.config({
     general = {
         gaps_in          = 2,
-        gaps_out         = {
-            top = 48,
-        },
+        gaps_out         = { top = 48, right = 5, bottom = 5, left = 5 },
         border_size      = 2,
         col              = {
             active_border   = colorTheme.surface0,
             inactive_border = colorTheme.base,
         },
 
-        -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-        resize_on_border = false,
+        resize_on_border = true,
 
         -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing    = false,
@@ -126,13 +126,14 @@ hl.config({
             enabled      = true,
             range        = 4,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            color        = colorTheme.crust,
         },
 
         blur             = {
             enabled  = true,
-            size     = 3,
+            size     = 15,
             passes   = 1,
+            xray     = true,
             vibrancy = 0.1696,
         },
     },
@@ -268,12 +269,19 @@ hl.gesture({
     action = "workspace"
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/configuring/core/devices/ for more
 hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
+    name          = "logitech-usb-receiver",
+    sensitivity   = -0.5,
+    accel_profile = "custom 0 0.0 0.0",
 })
+
+hl.device({
+    name          = "logitech-wireless-mouse-mx-master-2s-1",
+    sensitivity   = -0.4,
+    accel_profile = "custom 0 0.0 0.0",
+})
+
+hl.workspace_rule({ workspace = "10", on_created_empty = "brave --new-window neetcode.io" })
 
 
 ---------------------
@@ -281,24 +289,40 @@ hl.device({
 ---------------------
 
 local mainMod = "ALT"
+local scripts = os.getenv("HOME") .. "/.config/hypr/scripts"
+local kvmClass = "brave-10.10.120.100__-Default"
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(terminalNoTmux))
 local closeWindowBind = hl.bind(mainMod .. "+ SHIFT + " .. " + Q", hl.dsp.window.close())
--- closeWindowBind:J(false)
+hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M",
     hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
--- TODO: fix this to passthrough properly
-hl.bind("SUPER + SPACE", hl.dsp.exec_cmd(menu))
+hl.bind("SUPER + SPACE", function()
+    local window = hl.get_active_window()
+    if window and window.class == kvmClass and window.title:match("^GLKVM") then
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "SUPER", key = "SPACE" }))
+    else
+        hl.dispatch(hl.dsp.exec_cmd(menu))
+    end
+end)
 -- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Q", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + SHIFT + F2", hl.dsp.exec_cmd(browser .. " --incognito"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("eww open --toggle bar"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(scripts .. "/change-system-theme"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(scripts .. "/books/open-books.sh"))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen_state({ internal = 1, client = 0, action = "toggle" }))
+
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 
 -- Move focus with mainMod + vim keybinds
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -402,5 +426,16 @@ hl.window_rule({
 
 hl.bind(mainMod .. "+ space", hl.dsp.exec_cmd("wlr-which-key"))
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
+
+hl.bind("SUPER + Escape", hl.dsp.submap("passthrough"))
+hl.define_submap("passthrough", function()
+    for i = 1, 10 do
+        local key = tostring(i % 10)
+        hl.bind(mainMod .. " + " .. key,
+            hl.dsp.send_shortcut({ mods = "ALT", key = key, window = "class:^(" .. kvmClass .. ")$" }),
+            { repeating = true })
+    end
+    hl.bind("SUPER + Escape", hl.dsp.submap("reset"))
+end)
 
 require("config.private")
