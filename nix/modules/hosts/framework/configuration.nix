@@ -100,7 +100,6 @@
         "docker"
       ];
       packages = with pkgs; [
-        neovim
         nerd-fonts.hack
         mpd
         brightnessctl

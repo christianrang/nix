@@ -4,6 +4,53 @@
   lib,
   ...
 }:
+let
+  mkNeovim =
+    pkgs: languages:
+    let
+      configDir = ./.config/nvim;
+
+      bootstrap = pkgs.writeText "nvim-bootstrap.lua" ''
+        local dir = vim.env.NVIM_CONFIG_DIR
+        vim.g.nvim_config_dir = dir
+        vim.opt.rtp:prepend(dir)
+        dofile(dir .. '/init.lua')
+      '';
+
+      tools =
+        with pkgs;
+        [
+          git
+          gnumake
+          ripgrep
+          stdenv.cc
+        ]
+        ++ lib.optionals languages.lua [
+          lua-language-server
+          stylua
+        ]
+        ++ lib.optionals languages.nix [ nixd ]
+        ++ lib.optionals languages.rust [
+          rust-analyzer
+          rustc
+        ]
+        ++ lib.optionals languages.python [
+          (python313.withPackages (python-pkgs: [ python-pkgs.debugpy ]))
+        ];
+    in
+    pkgs.symlinkJoin {
+      name = "neovim-wrapped";
+      paths = [ pkgs.neovim ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/nvim \
+          --set-default NVIM_CONFIG_DIR ${configDir} \
+          --add-flags "-u ${bootstrap}" \
+          --suffix PATH : ${lib.makeBinPath tools}
+      '';
+      meta.mainProgram = "nvim";
+    };
+in
 {
   flake.modules.neovim = { pkgs, config, ... }: {
     options = {
@@ -33,34 +80,11 @@
     };
 
     config = {
-      home.packages =
-        with pkgs;
-        [
-          postgresql
-          neovim
-          ripgrep
-          claude-code
-        ]
-        ++ lib.optionals config.languages.lua [
-          lua-language-server
-          stylua
-        ]
-        ++ lib.optionals config.languages.nix [ nixd ]
-        ++ lib.optionals config.languages.rust [
-          rust-analyzer
-          rustc
-        ]
-        ++ lib.optionals config.languages.python [
-          (python313.withPackages (python-pkgs: [ python-pkgs.debugpy ]))
-        ];
-
-      home.file = {
-        ".config/nvim/" = {
-          enable = true;
-          source = ./.config/nvim;
-          recursive = true;
-        };
-      };
+      home.packages = [
+        (mkNeovim pkgs config.languages)
+        pkgs.postgresql
+        pkgs.claude-code
+      ];
 
       home.sessionVariables = {
         EDITOR = "nvim";
@@ -72,13 +96,16 @@
   };
 
   perSystem = { pkgs, self', ... }: {
+    packages.neovim = mkNeovim pkgs {
+      lua = true;
+      nix = true;
+      rust = true;
+      python = true;
+    };
+
     apps.neovim = {
       type = "app";
-      program = "${pkgs.writeShellScript "neovim" ''
-        mkdir -p "$HOME/.config"
-        ln -sf ${./.config/nvim} "$HOME/.config/nvim"
-        exec ${pkgs.lib.getExe pkgs.neovim} "$@"
-      ''}";
+      program = lib.getExe self'.packages.neovim;
     };
   };
 }

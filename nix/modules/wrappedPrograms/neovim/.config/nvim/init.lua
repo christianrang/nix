@@ -599,6 +599,8 @@ require('lazy').setup({
 
   { import = 'personal.plugins' },
 }, {
+  lockfile = vim.fn.stdpath 'state' .. '/lazy-lock.json',
+  performance = { rtp = { paths = { vim.g.nvim_config_dir } } },
   ui = {
     icons = vim.g.have_nerd_font and {} or {
       cmd = '⌘',

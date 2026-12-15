@@ -1,6 +1,6 @@
 return {
   {
-    dir = '~/.config/nvim/lua/personal/plugins/local-plugins-development/notes.nvim',
+    dir = (vim.g.nvim_config_dir or vim.fn.stdpath 'config') .. '/lua/personal/plugins/local-plugins-development/notes.nvim',
     config = function()
       local notes = require 'notes'
 
