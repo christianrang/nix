@@ -1,6 +1,7 @@
 local root = "/Users/christian.rang/progdev/github.com/sackbuoy/reviewer-nvim/main"
 
 return {
+    enabled = false,
     dir = root,
     name = "reviewer-nvim",
     config = function()
