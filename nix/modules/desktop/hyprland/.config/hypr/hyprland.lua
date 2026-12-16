@@ -56,7 +56,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("eww open bar")
     hl.exec_cmd(
-    "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart hypr-polkit-agent")
+        "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart hypr-polkit-agent")
 end)
 
 
@@ -272,7 +272,7 @@ hl.gesture({
 
 hl.device({
     name          = "logitech-usb-receiver",
-    sensitivity   = -0.5,
+    sensitivity   = -0.3,
     accel_profile = "custom 0 0.0 0.0",
 })
 
