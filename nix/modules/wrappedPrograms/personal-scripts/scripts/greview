@@ -14,6 +14,7 @@ Flags:
   -r, --repo <org/repo>      Target repo (defaults to current repo, else fzf picker)
   -p, --pr <number>          PR number to check out (defaults to fzf picker)
   -b, --branch <branch>      Remote branch to check out instead of a PR
+  -q, --requested            Pick from open PRs across all repos requesting your review
   -n, --no-session           Don't open a tmux session for the workspace
   -f, --fuzzer <name>        Picker for repos and PRs: fzf (default), wofi, or choose
 "
@@ -57,6 +58,10 @@ while [ $# -gt 0 ]; do
             FUZZER=$2
             shift 2
             ;;
+        "-q"|"--requested")
+            REQUESTED=true
+            shift
+            ;;
         "-n"|"--no-session")
             OPEN_SESSION=false
             shift
@@ -81,6 +86,21 @@ case $FUZZER in
     fzf|wofi|choose) ;;
     *) fail "Unknown fuzzer: '$FUZZER' (expected fzf, wofi, or choose)" ;;
 esac
+
+if [ -n "$REQUESTED" ]; then
+    # user-review-requested excludes team requests
+    picked=$(gh search prs --state open --limit 100 \
+        --json number,title,repository,author,isDraft \
+        --template '{{range .}}{{.repository.nameWithOwner}}#{{.number}}{{"\t"}}{{if .isDraft}}[draft] {{end}}{{.title}}{{"\t"}}{{.author.login}}{{"\n"}}{{end}}' \
+        -- "user-review-requested:@me" \
+        | column -t -s $'\t' \
+        | pick "Select requested review: " \
+        | awk '{print $1}') || exit 0
+    [ -z "$picked" ] && { [ -t 1 ] || notify "No reviews requested"; exit 0; }
+    REPO=${picked%#*}
+    PR=${picked#*#}
+    [ -d "$DEFAULT_DIR/$REPO" ] || fail "$REPO isn't cloned in $DEFAULT_DIR (try gclone)"
+fi
 
 if [ -z "$REPO" ]; then
     ws_root=$(jj workspace root --ignore-working-copy 2>/dev/null || true)

@@ -216,6 +216,12 @@
                     label = "Review PR";
                     value = ''/bin/zsh -lic "$HOME/.bin/greview -f choose" </dev/null'';
                   }
+                  {
+                    key = "m";
+                    type = "command";
+                    label = "My review requests";
+                    value = ''/bin/zsh -lic "$HOME/.bin/greview -q -f choose" </dev/null'';
+                  }
                 ];
               }
             ];
