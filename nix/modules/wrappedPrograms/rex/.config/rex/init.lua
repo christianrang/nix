@@ -182,6 +182,21 @@ rex.action{
   end,
 }
 
+-- tmux's select-window -l: client.navigate.back would also cross sessions.
+rex.action{
+  name = "last_tab",
+  title = "Last Tab in Session",
+  run = function(ctx, args)
+    local view, err = rex.session.view{}
+    if view == nil then error(err, 0) end
+    local _, rerr = rex.call("focus_history.reverse", {
+      session_id = ctx.session_id,
+      not_window_id = view.active_window_id,
+    })
+    if rerr ~= nil then error(rerr, 0) end
+  end,
+}
+
 rex.action{
   name = "send_key_prompt",
   title = "Send Key to Pane…",
@@ -201,7 +216,7 @@ bind("j", "pane.focus.down")
 bind("k", "pane.focus.up")
 bind("l", "pane.focus.right")
 
-bind("b", "client.navigate.back")
+bind("b", "last_tab")
 bind("f", "pane.send_key", { key = "ctrl+f" })
 
 bind("shift+'", "split_here", { direction = "vertical" })
