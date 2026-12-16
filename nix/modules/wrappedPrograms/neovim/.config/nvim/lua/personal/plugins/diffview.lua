@@ -17,10 +17,10 @@ return {
         local function open_jj_diff(target)
             local revset = string.format("fork_point(%s | @)", target)
             local base = vim.fn.system({ "jj", "log", "-r", revset, "-T", "commit_id", "--no-graph" }):gsub("%s+", "")
-            local head = vim.fn.system({ "jj", "log", "-r", "@", "-T", "commit_id", "--no-graph" }):gsub("%s+", "")
 
-            if vim.v.shell_error == 0 and base ~= "" and head ~= "" then
-                vim.cmd("DiffviewOpen " .. base .. ".." .. head)
+            if vim.v.shell_error == 0 and base ~= "" then
+                -- Passing only `base` compares against your live, editable working tree (@) with full LSP
+                vim.cmd("DiffviewOpen " .. base)
             else
                 vim.notify("Could not resolve " .. revset, vim.log.levels.ERROR)
             end
