@@ -15,7 +15,7 @@ Flags:
   -p, --pr <number>          PR number to check out (defaults to fzf picker)
   -b, --branch <branch>      Remote branch to check out instead of a PR
   -q, --requested            Pick from open PRs across all repos requesting your review
-  -n, --no-session           Don't open a tmux session for the workspace
+  -n, --no-session           Don't open a Rex/tmux session for the workspace
   -f, --fuzzer <name>        Picker for repos and PRs: fzf (default), wofi, or choose
 "
 
@@ -173,7 +173,22 @@ if ! $OPEN_SESSION; then
     exit 0
 fi
 
-if [ -t 1 ]; then
+REX_APP="$HOME/Applications/Home Manager Apps/Rex.app"
+
+function rex_app_connected() {
+    rex client ls 2>/dev/null | awk 'NR>1 && $0 ~ / app /{found=1} END{exit !found}'
+}
+
+# Prefer tmux when inside it, matching tw's behaviour for tmux nested in Rex.
+if [ -t 1 ] && [ -n "$TMUX" ]; then
+    ~/.bin/tmux-sessionizer "$WS_DIR"
+elif command -v rex &>/dev/null && { [ -n "$REX_BLOCK" ] || [ -d "$REX_APP" ]; }; then
+    if [ -z "$REX_BLOCK" ]; then
+        open -a "$REX_APP"
+        for _ in $(seq 50); do rex_app_connected && break; sleep 0.2; done
+    fi
+    rex do sessionizer dir="$WS_DIR" >/dev/null || fail "Rex couldn't open a session for $WS_DIR"
+elif [ -t 1 ]; then
     ~/.bin/tmux-sessionizer "$WS_DIR"
 elif [[ `uname` == "Darwin" ]]; then
     # Launched from a hotkey, so open a terminal to attach the session in.
