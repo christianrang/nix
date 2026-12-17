@@ -187,7 +187,7 @@ elif command -v rex &>/dev/null && { [ -n "$REX_BLOCK" ] || [ -d "$REX_APP" ]; }
         open -a "$REX_APP"
         for _ in $(seq 50); do rex_app_connected && break; sleep 0.2; done
     fi
-    rex do sessionizer dir="$WS_DIR" >/dev/null || fail "Rex couldn't open a session for $WS_DIR"
+    out=$(rex do sessionizer dir="$WS_DIR" 2>&1) || fail "Rex couldn't open $WS_DIR: ${out#Error: }"
 elif [ -t 1 ]; then
     ~/.bin/tmux-sessionizer "$WS_DIR"
 elif [[ `uname` == "Darwin" ]]; then
