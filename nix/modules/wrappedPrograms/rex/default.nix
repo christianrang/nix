@@ -44,6 +44,8 @@
       targets.darwin.defaults."com.superlogical.rex" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         SUEnableAutomaticChecks = false;
         SUAutomaticallyUpdate = false;
+        # greview switches sessions via client actions.
+        "rex.client.remoteControl" = true;
       };
     };
 }
