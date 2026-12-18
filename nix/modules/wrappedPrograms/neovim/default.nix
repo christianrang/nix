@@ -20,8 +20,10 @@ let
       tools =
         with pkgs;
         [
+          delve
           git
           gnumake
+          prettierd
           ripgrep
           stdenv.cc
         ]

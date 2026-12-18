@@ -1,4 +1,4 @@
-local root = "/Users/christian.rang/progdev/github.com/sackbuoy/reviewer-nvim/main"
+local root = vim.fn.expand '~/progdev/github.com/sackbuoy/reviewer-nvim/main'
 
 return {
     enabled = false,
