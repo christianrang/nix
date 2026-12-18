@@ -164,7 +164,7 @@ if [ -n "$EXISTING" ]; then
     fi
 else
     mkdir -p "$(dirname "$WS_DIR")"
-    jj -R "$JJ_REPO" workspace add --quiet --name "$WS_NAME" -r "$REV" "$WS_DIR"
+    jj -R "$JJ_REPO" workspace add --colocate --quiet --name "$WS_NAME" -r "$REV" "$WS_DIR"
 fi
 
 echo "$WS_DIR"
