@@ -11,7 +11,7 @@ hl.monitor({
 
 hl.monitor({
     output   = "desc:XXX HDMI 0x00000067",
-    mode     = "3840x2160@60",
+    mode     = "2560x1440@60",
     position = "auto-left",
     scale    = "1",
 })
