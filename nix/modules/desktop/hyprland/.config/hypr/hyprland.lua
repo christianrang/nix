@@ -55,7 +55,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("eww open bar")
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart hypr-polkit-agent")
+    hl.exec_cmd(
+    "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user restart hypr-polkit-agent")
 end)
 
 
