@@ -1,22 +1,139 @@
-{ inputs, self, ... }: {
-  flake.modules.personal-scripts = { pkgs, lib, ... }: {
-    home.packages = with pkgs; [
-        fd
-    ] ++ lib.optional stdenv.hostPlatform.isDarwin choose-gui;
-    home.file = {
-      ".bin/gclone".source = ./scripts/gclone;
-      ".bin/greview".source = ./scripts/greview;
-      ".bin/tmux-sessionizer".source = ./scripts/tmux-sessionizer;
-    };
-  };
+{
+  inputs,
+  self,
+  lib,
+  ...
+}:
+let
+  mkScripts =
+    { pkgs, tmux }:
+    let
+      mkScript =
+        {
+          name,
+          deps,
+          postInstall ? "",
+        }:
+        pkgs.stdenvNoCC.mkDerivation {
+          pname = name;
+          version = "0";
+          dontUnpack = true;
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          installPhase = ''
+            install -Dm755 ${./scripts + "/${name}"} $out/bin/${name}
+            patchShebangs $out/bin/${name}
+            ${postInstall}
+            wrapProgram $out/bin/${name} --prefix PATH : ${lib.makeBinPath deps}
+          '';
+          meta.mainProgram = name;
+        };
 
-  perSystem = { pkgs, ... }: {
-    apps.personal-scripts = {
-      type = "app";
-      program = "${pkgs.writeShellScript "zsh" ''
-        mkdir -p ~/.bin
-        ln -sf ${./scripts} "$HOME/.bin"
-      ''}";
+      linux = lib.optionals pkgs.stdenv.isLinux [
+        pkgs.libnotify
+        pkgs.wofi
+      ];
+      darwin = lib.optional pkgs.stdenv.isDarwin pkgs.choose-gui;
+
+      tmux-sessionizer = mkScript {
+        name = "tmux-sessionizer";
+        deps =
+          (with pkgs; [
+            fd
+            fzf
+            git
+            jq
+            jujutsu
+            ripgrep
+          ])
+          ++ [ tmux ];
+      };
+
+      gclone = mkScript {
+        name = "gclone";
+        deps =
+          with pkgs;
+          [
+            fzf
+            gh
+            git
+            gum
+            jq
+            jujutsu
+          ]
+          ++ linux
+          ++ darwin;
+      };
+
+      greview = mkScript {
+        name = "greview";
+        deps =
+          with pkgs;
+          [
+            fd
+            fzf
+            gh
+            git
+            gum
+            jujutsu
+          ]
+          ++ lib.optional pkgs.stdenv.isLinux pkgs.util-linux
+          ++ linux
+          ++ darwin;
+        postInstall = ''
+          substituteInPlace $out/bin/greview \
+            --replace-fail '~/.bin/tmux-sessionizer' '${tmux-sessionizer}/bin/tmux-sessionizer'
+        '';
+      };
+    in
+    {
+      inherit tmux-sessionizer gclone greview;
     };
-  };
+
+  names = [
+    "gclone"
+    "greview"
+    "tmux-sessionizer"
+  ];
+in
+{
+  flake.modules.personal-scripts =
+    { pkgs, ... }:
+    let
+      scripts = mkScripts {
+        inherit pkgs;
+        tmux = self.packages.${pkgs.stdenv.hostPlatform.system}.tmux;
+      };
+    in
+    {
+      home.packages =
+        [ pkgs.fd ]
+        ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.choose-gui
+        ++ map (name: scripts.${name}) names;
+
+      home.file = lib.listToAttrs (
+        map (name: {
+          name = ".bin/${name}";
+          value.source = "${scripts.${name}}/bin/${name}";
+        }) names
+      );
+    };
+
+  perSystem =
+    { pkgs, self', ... }:
+    let
+      scripts = mkScripts {
+        inherit pkgs;
+        tmux = self'.packages.tmux;
+      };
+    in
+    {
+      packages = {
+        inherit (scripts) gclone greview tmux-sessionizer;
+      };
+
+      apps = lib.genAttrs names (name: {
+        type = "app";
+        program = lib.getExe scripts.${name};
+      });
+    };
 }

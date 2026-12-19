@@ -94,7 +94,25 @@ export PATH="$PATH:$GOPATH/bin"
 # Source other RC's depending on system I'm using
 # for WSL
 if [ -f ~/.wslrc ]; then source ~/.wslrc; fi
-if [ -f ~/.linuxrc ]; then source ~/.linuxrc; fi
+
+if [[ "$OSTYPE" == linux* ]]; then
+  alias open=xdg-open
+  alias xclip="xclip -sel clip"
+
+  airpodsctl() {
+    local address="${AIRPODS_ADDRESS:-$(bluetoothctl devices | awk '/AirPods/ {print $2; exit}')}"
+    case "$1" in
+      connect|c) bluetoothctl connect "$address" ;;
+      disconnect|d) bluetoothctl disconnect "$address" ;;
+      *)
+        echo "airpodsctl [SUBCOMMAND]
+  connect     connects airpods
+  disconnect  disconnects airpods"
+        ;;
+    esac
+  }
+fi
+
 if [ -f ~/.macrc ]; then source ~/.macrc; fi
 
 if [ ! -d $PROGDEV ]; then mkdir -p $PROGDEV; fi
