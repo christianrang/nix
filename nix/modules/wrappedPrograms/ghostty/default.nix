@@ -72,12 +72,12 @@ in
   flake.modules.ghostty =
     { pkgs, ... }:
     {
-      home.packages = [ (mkGhostty pkgs) ];
+      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux (mkGhostty pkgs);
     };
 
   perSystem =
     { pkgs, self', ... }:
-    {
+    lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       packages.ghostty = mkGhostty pkgs;
 
       apps.ghostty = {
