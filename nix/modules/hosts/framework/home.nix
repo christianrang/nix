@@ -34,6 +34,7 @@ in
     imports = [
       self.modules.shell
       self.modules.desktop
+      self.modules.jujutsu
     ];
 
     # desktopConfig.windowManager = "niri";
@@ -58,7 +59,6 @@ in
 
         devenv
         direnv
-        jujutsu
 
         nodejs
       ]
