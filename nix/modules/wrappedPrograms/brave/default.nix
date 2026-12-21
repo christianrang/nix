@@ -1,5 +1,5 @@
 { ... }: {
-  flake.modules.braveModule = { lib, config, ... }: {
+  flake.modules.braveModule = { pkgs, lib, config, ... }: {
     options = {
       braveModule.theme = lib.mkOption {
         type = lib.types.enum [ "catppuccin-mocha" ];
@@ -12,17 +12,24 @@
     };
 
     config = {
-      # TODO: some of the configuration only needs to be set on linux
       programs.brave = {
         enable = true;
-        commandLineArgs =
-          [ "--enable-features=TouchpadOverscrollHistoryNavigation" ];
+        commandLineArgs = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+          "--enable-features=TouchpadOverscrollHistoryNavigation"
+        ];
         extensions = lib.optionals config.braveModule.installExtensions ([
           "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1password
         ] ++ (lib.optionals (config.braveModule.theme == "catppuccin-mocha") [
           "bkkmolkhemgaeaeggcmfbghljjjoofoh" # Catppuccin
         ]));
       };
+
+      xdg.configFile."BraveSoftware/Brave-Browser/WidevineCdm/latest-component-updated-widevine-cdm" =
+        lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+          text = builtins.toJSON {
+            Path = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";
+          };
+        };
     };
   };
 

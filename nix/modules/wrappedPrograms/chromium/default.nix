@@ -10,6 +10,7 @@
     config = {
       programs.chromium = {
         enable = pkgs.stdenv.hostPlatform.isLinux;
+        package = pkgs.chromium.override { enableWideVine = true; };
         extensions = [
           "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1password
         ] ++ (lib.optionals (config.chromiumModule.theme == "catppuccin-mocha")
