@@ -1,0 +1,11 @@
+[user]
+name = "Christian Rang"
+email = "cj@rang-corp.com"
+
+[ui]
+diff-editor = ["nvim", "-c", "DiffEditor $left $right $output"]
+
+[aliases]
+lb = ["log", "-r", "trunk()..@"]
+la = ["log", "-r", "trunk().. & mine()"]
+pr-view = ["util", "exec", "--", "sh", "-c", "gh pr view -w $(jj log -r @ -T 'bookmarks' --no-graph)"]
