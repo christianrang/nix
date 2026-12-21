@@ -9,6 +9,7 @@ let
     {
       pkgs,
       git,
+      jujutsu,
       tmux,
     }:
     let
@@ -45,11 +46,11 @@ let
             fd
             fzf
             jq
-            jujutsu
             ripgrep
           ])
           ++ [
             git
+            jujutsu
             tmux
           ];
       };
@@ -63,9 +64,11 @@ let
             gh
             gum
             jq
+          ]
+          ++ [
+            git
             jujutsu
           ]
-          ++ [ git ]
           ++ linux
           ++ darwin;
       };
@@ -79,9 +82,11 @@ let
             fzf
             gh
             gum
+          ]
+          ++ [
+            git
             jujutsu
           ]
-          ++ [ git ]
           ++ lib.optional pkgs.stdenv.isLinux pkgs.util-linux
           ++ linux
           ++ darwin;
@@ -108,6 +113,7 @@ in
       scripts = mkScripts {
         inherit pkgs;
         git = self.packages.${pkgs.stdenv.hostPlatform.system}.git;
+        jujutsu = self.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
         tmux = self.packages.${pkgs.stdenv.hostPlatform.system}.tmux;
       };
     in
@@ -131,6 +137,7 @@ in
       scripts = mkScripts {
         inherit pkgs;
         git = self'.packages.git;
+        jujutsu = self'.packages.jujutsu;
         tmux = self'.packages.tmux;
       };
     in

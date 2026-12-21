@@ -1,0 +1,35 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+
+[user]
+name = "Christian Rang"
+email = "cj@rang-corp.com"
+
+[ui]
+# diff-formatter = "difft"
+diff-editor = ["nvim", "-c", "DiffEditor $left $right $output"]
+
+[aliases]
+lb = ["log", "-r", "trunk()..@"]
+la = ["log", "-r", "trunk().. & mine()"]
+pr-view = ["util", "exec", "--", "sh", "-c",
+           "gh pr view -w $(jj log -r @ -T 'bookmark_names(local_bookmarks)' --no-graph)"]
+# Each workspace's working-copy commit + the local bookmark on it, if any.
+# Empty brackets mean the workspace has drifted off its namesake bookmark.
+ws = ["log", "-r", "working_copies()", "--no-graph",
+      "-T", 'change_id.short() ++ " " ++ commit_id.short() ++ "  [" ++ bookmark_names(local_bookmarks) ++ "]\n"']
+# Name of the nearest bookmarked ancestor. Takes a revision, defaults to @.
+# Goes through sh because jj command aliases only prepend args -- they have no $1,
+# so a plain ["log", ...] alias would read the revision as a path filter instead.
+cb = ["util", "exec", "--", "sh", "-c", '''
+jj log --no-graph -r "closest_bookmark(${1:-@})" -T 'bookmark_names(bookmarks) ++ "\n"'
+''', "jj-cb"]
+
+[template-aliases]
+# Bare bookmark names, without the "@remote" qualifier or the "*" out-of-sync marker
+# that the plain `bookmarks` keyword adds. Works on bookmarks/local_bookmarks/remote_bookmarks.
+'bookmark_names(refs)' = 'refs.map(|b| b.name()).join(",")'
+
+[revset-aliases]
+# Nearest bookmarked ancestor. Note: ancestors and local bookmarks only, so it
+# returns nothing when trunk has moved past you and nothing below you is bookmarked.
+'closest_bookmark(to)' = 'heads(::to & bookmarks())'
