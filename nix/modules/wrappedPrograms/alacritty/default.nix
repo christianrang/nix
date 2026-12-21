@@ -27,6 +27,17 @@ let
         mv -f "$dest.tmp" "$dest"
       '';
 
+      # Keeps the system fonts and adds Hack, so the package renders on a
+      # machine that doesn't have it installed. macOS doesn't use fontconfig.
+      fontsConf = pkgs.writeText "alacritty-fonts.conf" ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+        <fontconfig>
+          <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+          <dir>${pkgs.nerd-fonts.hack}/share/fonts</dir>
+        </fontconfig>
+      '';
+
       alacrittyWrapped = pkgs.symlinkJoin {
         name = "alacritty-wrapped";
         paths = [
@@ -37,7 +48,8 @@ let
         postBuild = ''
           wrapProgram $out/bin/alacritty \
             --run '[ -e "$HOME/.config/alacritty/themes/theme.toml" ] || ${lib.getExe setTheme} catppuccin-mocha' \
-            --add-flags "--config-file ${configDir}/alacritty.toml"
+            --add-flags "--config-file ${configDir}/alacritty.toml" \
+            ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--set-default FONTCONFIG_FILE ${fontsConf}"}
         '';
         meta.mainProgram = "alacritty";
         passthru = {
