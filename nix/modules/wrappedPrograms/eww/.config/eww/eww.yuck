@@ -94,7 +94,7 @@
   "date '+%H:%M %b %d, %Y'")
 
 (defwindow bar
-  :monitor 1
+  :monitor 0
   :windowtype "dock"
   :geometry (geometry :x "0%"
                       :y "0.5%"
