@@ -3,6 +3,7 @@
     imports = [
       self.modules.catppuccinCursor
       self.modules.alacritty
+      self.modules.ghostty
       self.modules.eww
       self.modules.hyprlandModule
       self.modules.niriModule

@@ -108,12 +108,10 @@ in
   flake.modules.alacritty =
     { pkgs, ... }:
     {
-      home.packages =
-        [
-          (mkAlacritty pkgs)
-          pkgs.nerd-fonts.hack
-        ]
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.ghostty ];
+      home.packages = [
+        (mkAlacritty pkgs)
+        pkgs.nerd-fonts.hack
+      ];
     };
 
   perSystem =
