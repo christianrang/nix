@@ -32,13 +32,13 @@ update_alacritty() {
     theme=$1
     case $theme in
       "catppuccin")
-        ln -f ~/.config/alacritty/themes/catppuccin-mocha.toml ~/.config/alacritty/themes/theme.toml
+        alacritty-theme catppuccin-mocha
         ;;
       "tokyonight")
-        ln -f ~/.config/alacritty/themes/tokyonight.toml ~/.config/alacritty/themes/theme.toml
+        alacritty-theme tokyonight
         ;;
       "gruvbox")
-        ln -f ~/.config/alacritty/themes/gruvbox-hard-dark.toml ~/.config/alacritty/themes/theme.toml
+        alacritty-theme gruvbox-hard-dark
         ;;
     esac
 }

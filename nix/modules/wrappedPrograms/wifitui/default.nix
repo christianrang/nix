@@ -26,7 +26,7 @@ let
         NetworkOpenIcon = " "
         NetworkUnknownIcon = " "
         NetworkSavedIcon = " "
-        AccessPointIcon = ""
+        AccessPointIcon = " "
       '';
     in
     pkgs.symlinkJoin {

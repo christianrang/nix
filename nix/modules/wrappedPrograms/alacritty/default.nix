@@ -1,25 +1,117 @@
-{ ... }: {
-  flake.modules.alacritty = { pkgs, ... }: {
-    home.packages = with pkgs;
-      [ alacritty nerd-fonts.hack ]
-      ++ (lib.optionals (pkgs.stdenv.hostPlatform.isLinux) [ ghostty ]);
+{
+  self,
+  lib,
+  ...
+}:
+let
+  mkAlacritty =
+    pkgs:
+    let
+      configDir = ./.config/alacritty;
 
-    home.file = {
-      ".config/alacritty/" = {
-        source = ./.config/alacritty;
-        recursive = true;
+      # alacritty.toml imports ~/.config/alacritty/themes/theme.toml so the
+      # theme can change at runtime. It is copied (not linked) so alacritty's
+      # file watcher sees the change and reloads.
+      setTheme = pkgs.writeShellScriptBin "alacritty-theme" ''
+        set -eu
+        export PATH=${lib.makeBinPath [ pkgs.coreutils ]}
+        name=''${1:?usage: alacritty-theme <name>}
+        src=${configDir}/themes/$name.toml
+        if [ ! -f "$src" ]; then
+          echo "alacritty-theme: unknown theme '$name'" >&2
+          for f in ${configDir}/themes/*.toml; do basename "$f" .toml; done >&2
+          exit 1
+        fi
+        dest="$HOME/.config/alacritty/themes/theme.toml"
+        install -Dm644 "$src" "$dest.tmp"
+        mv -f "$dest.tmp" "$dest"
+      '';
+
+      alacrittyWrapped = pkgs.symlinkJoin {
+        name = "alacritty-wrapped";
+        paths = [
+          pkgs.alacritty
+          setTheme
+        ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/alacritty \
+            --run '[ -e "$HOME/.config/alacritty/themes/theme.toml" ] || ${lib.getExe setTheme} catppuccin-mocha' \
+            --add-flags "--config-file ${configDir}/alacritty.toml"
+        '';
+        meta.mainProgram = "alacritty";
+        passthru = {
+          runApp =
+            {
+              cmd,
+              title ? null,
+              class ? null,
+              workingDir ? null,
+              keepOpen ? false,
+            }:
+            lib.concatStringsSep " " (
+              [ (lib.getExe alacrittyWrapped) ]
+              ++ lib.optionals keepOpen [ "--hold" ]
+              ++ lib.optionals (title != null) [ "--title=${lib.escapeShellArg title}" ]
+              ++ lib.optionals (class != null) [ "--class=${lib.escapeShellArg class}" ]
+              ++ lib.optionals (workingDir != null) [
+                "--working-directory=${lib.escapeShellArg workingDir}"
+              ]
+              ++ [ "-e ${cmd}" ]
+            );
+
+          wrapApp =
+            {
+              name,
+              cmd,
+              runtimeInputs ? [ ],
+              title ? null,
+              class ? null,
+              workingDir ? null,
+              keepOpen ? false,
+            }:
+            pkgs.writeShellApplication {
+              inherit name;
+              runtimeInputs = [ alacrittyWrapped ] ++ runtimeInputs;
+              text = ''
+                exec ${
+                  alacrittyWrapped.passthru.runApp {
+                    inherit
+                      cmd
+                      title
+                      class
+                      workingDir
+                      keepOpen
+                      ;
+                  }
+                }
+              '';
+            };
+        };
+      };
+    in
+    alacrittyWrapped;
+in
+{
+  flake.modules.alacritty =
+    { pkgs, ... }:
+    {
+      home.packages =
+        [
+          (mkAlacritty pkgs)
+          pkgs.nerd-fonts.hack
+        ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.ghostty ];
+    };
+
+  perSystem =
+    { pkgs, self', ... }:
+    {
+      packages.alacritty = mkAlacritty pkgs;
+
+      apps.alacritty = {
+        type = "app";
+        program = lib.getExe self'.packages.alacritty;
       };
     };
-  };
-
-  perSystem = { pkgs, ... }: {
-    apps.alacritty = {
-      type = "app";
-      program = "${pkgs.writeShellScript "alacritty" ''
-        mkdir -p "$HOME/.config"
-        ln -sf ${./.config/alacritty} "$HOME/.config/alacritty"
-        exec ${pkgs.lib.getExe pkgs.alacritty} "$@"
-      ''}";
-    };
-  };
 }
