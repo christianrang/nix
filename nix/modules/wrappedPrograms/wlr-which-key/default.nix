@@ -218,7 +218,7 @@
               {
                 key = "n";
                 desc = "nmtui";
-                cmd = "ghostty -e /usr/bin/env zsh -c \"nmtui\"";
+                cmd = "ghostty -e /usr/bin/env zsh -c \"wifitui\"";
               }
             ];
           }
