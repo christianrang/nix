@@ -44,12 +44,12 @@ in
   flake.modules.wifitui =
     { pkgs, ... }:
     {
-      home.packages = [ (mkWifitui pkgs) ];
+      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux (mkWifitui pkgs);
     };
 
   perSystem =
     { pkgs, self', ... }:
-    {
+    lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       packages.wifitui = mkWifitui pkgs;
 
       apps.wifitui = {
