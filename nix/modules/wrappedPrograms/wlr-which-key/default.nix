@@ -82,6 +82,22 @@
                 cmd = "brave";
               }
               {
+                key = "h";
+                desc = "Chromium";
+                submenu = [
+                  {
+                    key = "n";
+                    desc = "New Window";
+                    cmd = "chromium --new-window";
+                  }
+                  {
+                    key = "p";
+                    desc = "New Incognito";
+                    cmd = "chromium --incognito";
+                  }
+                ];
+              }
+              {
                 key = "c";
                 desc = "chess.com";
                 submenu = [
@@ -101,6 +117,11 @@
                 key = "p";
                 desc = "New Incognito";
                 cmd = "brave --incognito";
+              }
+              {
+                key = "d";
+                desc = "New Developer Window";
+                cmd = "brave --remote-debugging-port=9222";
               }
             ];
           }
