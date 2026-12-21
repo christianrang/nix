@@ -6,7 +6,11 @@
 }:
 let
   mkScripts =
-    { pkgs, tmux }:
+    {
+      pkgs,
+      git,
+      tmux,
+    }:
     let
       mkScript =
         {
@@ -40,12 +44,14 @@ let
           (with pkgs; [
             fd
             fzf
-            git
             jq
             jujutsu
             ripgrep
           ])
-          ++ [ tmux ];
+          ++ [
+            git
+            tmux
+          ];
       };
 
       gclone = mkScript {
@@ -55,11 +61,11 @@ let
           [
             fzf
             gh
-            git
             gum
             jq
             jujutsu
           ]
+          ++ [ git ]
           ++ linux
           ++ darwin;
       };
@@ -72,10 +78,10 @@ let
             fd
             fzf
             gh
-            git
             gum
             jujutsu
           ]
+          ++ [ git ]
           ++ lib.optional pkgs.stdenv.isLinux pkgs.util-linux
           ++ linux
           ++ darwin;
@@ -101,6 +107,7 @@ in
     let
       scripts = mkScripts {
         inherit pkgs;
+        git = self.packages.${pkgs.stdenv.hostPlatform.system}.git;
         tmux = self.packages.${pkgs.stdenv.hostPlatform.system}.tmux;
       };
     in
@@ -123,6 +130,7 @@ in
     let
       scripts = mkScripts {
         inherit pkgs;
+        git = self'.packages.git;
         tmux = self'.packages.tmux;
       };
     in

@@ -1,17 +1,42 @@
-{ inputs, self, ... }: {
-  flake.modules.git = { pkgs, ... }: {
-    home.packages = with pkgs; [ git ];
-
-    home.file = { ".gitconfig".source = ./.gitconfig; };
-  };
-
-  perSystem = { pkgs, ... }: {
-    apps.git = {
-      type = "app";
-      program = "${pkgs.writeShellScript "git" ''
-        ln -sf ${./.gitconfig} "$HOME/.gitconfig"
-        exec ${pkgs.lib.getExe pkgs.git} "$@"
-      ''}";
+{ self, lib, ... }:
+let
+  mkGit =
+    pkgs:
+    pkgs.symlinkJoin {
+      name = "git-wrapped";
+      paths = [ pkgs.git ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/git \
+          --set-default GIT_CONFIG_SYSTEM ${./.gitconfig} \
+          --suffix PATH : ${
+            lib.makeBinPath [
+              pkgs.git-lfs
+              pkgs.openssh
+            ]
+          }
+      '';
+      meta.mainProgram = "git";
     };
-  };
+in
+{
+  flake.modules.git =
+    { pkgs, ... }:
+    {
+      home.packages = [ (mkGit pkgs) ];
+    };
+
+  perSystem =
+    { pkgs, ... }:
+    let
+      git = mkGit pkgs;
+    in
+    {
+      packages.git = git;
+
+      apps.git = {
+        type = "app";
+        program = lib.getExe git;
+      };
+    };
 }
