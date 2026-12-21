@@ -1,23 +1,33 @@
-{ ... }: {
-  flake.modules.zathura = { pkgs, lib, ... }: lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    home.packages = with pkgs; [ zathura ];
+{ lib, ... }:
+let
+  mkZathura =
+    pkgs:
+    pkgs.symlinkJoin {
+      name = "zathura-wrapped";
+      paths = [ pkgs.zathura ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/zathura \
+          --add-flags "--config-dir=${./.config/zathura}"
+      '';
+      meta.mainProgram = "zathura";
+    };
+in
+{
+  flake.modules.zathura =
+    { pkgs, ... }:
+    {
+      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux (mkZathura pkgs);
+    };
 
-    home.file = {
-      ".config/zathura/" = {
-        enable = true;
-        source = ./.config/zathura;
-        recursive = true;
+  perSystem =
+    { pkgs, self', ... }:
+    lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      packages.zathura = mkZathura pkgs;
+
+      apps.zathura = {
+        type = "app";
+        program = lib.getExe self'.packages.zathura;
       };
     };
-  };
-
-  perSystem = { pkgs, ... }: {
-    apps.zathura = {
-      type = "app";
-      program = "${pkgs.writeShellScript "zathura" ''
-        ln -sf ${./.config/zathura} "$HOME/.config/zathura"
-        exec ${pkgs.lib.getExe pkgs.zathura} "$@"
-      ''}";
-    };
-  };
 }

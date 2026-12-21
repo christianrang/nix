@@ -71,7 +71,6 @@ in
         playerctl
         signal-desktop
         discord
-        zathura
 
         openhue-cli
       ]);
