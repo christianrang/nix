@@ -13,7 +13,12 @@ export PATH=$HOME/.usr/local/bin:$PATH
 set -o vi
 
 # Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+export ZSH="@ohmyzsh@"
+export ZSH_CUSTOM="@zshCustom@"
+export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh"
+mkdir -p "$ZSH_CACHE_DIR/completions"
+ZSH_COMPDUMP="$ZSH_CACHE_DIR/zcompdump-$ZSH_VERSION"
+zstyle ':omz:update' mode disabled
 
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
@@ -62,7 +67,7 @@ alias nix-shell="nix-shell --run 'zsh'"
 
 alias tyrd='tmux neww -c "#{pane_current_path}" "yarn run dev"'
 alias tgrm='tmux neww -c "#{pane_current_path}" "go run ./cmd/*/main.go && sleep 10"'
-alias tdbg='tmux neww -c "#{pane_current_path}" "/home/crang/.asdf/installs/golang/1.20.7/packages/bin/dlv debug ./cmd/*/main.go && sleep 10"'
+alias tdbg='tmux neww -c "#{pane_current_path}" "dlv debug ./cmd/*/main.go && sleep 10"'
 # Prefer tmux when set so tmux nested inside Rex still opens a tmux window
 tw() {
   if [ -n "$TMUX" ]; then
@@ -89,7 +94,7 @@ export NOTES="$HOME/notes/"
 export GOPATH="$PROGDEV/go"
 export PATH="$PATH:$GOPATH/bin"
 
-. "$HOME/.asdf/asdf.sh"
+[ -f "$HOME/.asdf/asdf.sh" ] && . "$HOME/.asdf/asdf.sh"
 
 # Source other RC's depending on system I'm using
 # for WSL
@@ -119,14 +124,6 @@ if [ ! -d $PROGDEV ]; then mkdir -p $PROGDEV; fi
 if [ ! -d $GITHUBPATH ]; then mkdir -p $GITHUBPATH; fi
 if [ ! -d $CRGHPATH ]; then mkdir -p $CRGHPATH; fi
 if [ ! -d $NOTES ]; then mkdir -p $NOTES; fi
-
-if [ ! -d ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions ]; then 
-    git clone --quiet https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-fi
-
-if [ ! -d ~/.asdf ]; then 
-    git clone --quiet https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.12.0
-fi
 
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
