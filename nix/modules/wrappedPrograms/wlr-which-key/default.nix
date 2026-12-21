@@ -184,6 +184,44 @@
               }
             ];
           }
+          {
+            key = "v";
+            desc = "vpn";
+            submenu = [
+              {
+                key = "t";
+                desc = "tailscale";
+            submenu = [
+              {
+                key = "d";
+                desc = "down";
+                cmd = "tailscale down";
+              }
+              {
+                key = "u";
+                desc = "up";
+                cmd = "tailscale up";
+              }
+              {
+                key = "s";
+                desc = "status";
+                cmd = "ghostty --wait-after-command=true -e /usr/bin/env zsh -c \"tailscale status\"";
+              }
+            ];
+              }
+            ];
+          }
+          {
+            key = "n";
+            desc = "networking";
+            submenu = [
+              {
+                key = "n";
+                desc = "nmtui";
+                cmd = "ghostty -e /usr/bin/env zsh -c \"nmtui\"";
+              }
+            ];
+          }
         ];
       };
     };
