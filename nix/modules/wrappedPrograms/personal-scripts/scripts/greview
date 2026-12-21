@@ -190,9 +190,9 @@ elif command -v rex &>/dev/null && { [ -n "$REX_BLOCK" ] || [ -d "$REX_APP" ]; }
     out=$(rex do sessionizer dir="$WS_DIR" 2>&1) || fail "Rex couldn't open $WS_DIR: ${out#Error: }"
 elif [ -t 1 ]; then
     ~/.bin/tmux-sessionizer "$WS_DIR"
-elif [[ `uname` == "Darwin" ]]; then
+elif command -v greview-terminal &>/dev/null; then
     # Launched from a hotkey, so open a terminal to attach the session in.
-    open -na "$HOME/Applications/Home Manager Apps/Alacritty.app" --args -e /usr/bin/env zsh -ic "~/.bin/tmux-sessionizer '$WS_DIR'"
+    greview-terminal "$WS_DIR" &>/dev/null &
 else
-    alacritty -e zsh -ic "~/.bin/tmux-sessionizer '$WS_DIR'" &>/dev/null &
+    fail "No terminal to open $WS_DIR in"
 fi

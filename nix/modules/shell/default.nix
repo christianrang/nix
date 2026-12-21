@@ -14,6 +14,7 @@
       self.modules.herdr
       self.modules.zsh
       self.modules.git
+      self.modules.terminal
       self.modules.utilities
       self.modules.pass
     ];

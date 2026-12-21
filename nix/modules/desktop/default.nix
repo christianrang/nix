@@ -22,15 +22,28 @@
       };
     };
 
-    config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
-      lib.mkMerge [
-        (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
-          hyprlandModule.enable = true;
-        })
-        (lib.mkIf (config.desktopConfig.windowManager == "niri") {
-          niriModule.enable = true;
-        })
-      ]
-    );
+    config = lib.mkMerge [
+      {
+        # greview calls this when it is launched from a hotkey.
+        home.packages = [
+          (config.custom.terminal.wrapApp {
+            name = "greview-terminal";
+            cmd = ''/usr/bin/env zsh -ic "${
+              self.packages.${pkgs.stdenv.hostPlatform.system}.tmux-sessionizer
+            }/bin/tmux-sessionizer '$1'"'';
+          })
+        ];
+      }
+      (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+        lib.mkMerge [
+          (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
+            hyprlandModule.enable = true;
+          })
+          (lib.mkIf (config.desktopConfig.windowManager == "niri") {
+            niriModule.enable = true;
+          })
+        ]
+      ))
+    ];
   };
 }

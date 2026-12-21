@@ -38,6 +38,7 @@ in
     ];
 
     # desktopConfig.windowManager = "niri";
+    # custom.terminal = self.packages.${pkgs.stdenv.hostPlatform.system}.alacritty;
 
     home.username = "crang";
     home.homeDirectory = homeDirectory;

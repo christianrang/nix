@@ -26,13 +26,19 @@ Every wrapped terminal derivation **must** expose:
 
 ---
 
-## 2. How Downstream Modules Consume It
+## 2. Selecting The Terminal
+
+Home Manager modules read the terminal from the `custom.terminal` option (defined in `nix/modules/terminal`, imported by the `shell` module). It defaults to `packages.terminal`, which is `ghostty` on Linux and `alacritty` on macOS. Setting `custom.terminal` changes the terminal for Hyprland, wlr-which-key, Leader Key and `greview-terminal` at once.
+
+Flake outputs that have no Home Manager config (`perSystem`) use `self'.packages.terminal`.
+
+## 3. How Downstream Modules Consume It
 
 Never reference `ghostty`, `kitty`, or `alacritty` directly in other modules. Always use the contract:
 
 ```nix
 let
-  terminal = self.packages.\${pkgs.stdenv.hostPlatform.system}.ghostty;
+  terminal = config.custom.terminal;
 in
 {
   # 1. Plain terminal launch

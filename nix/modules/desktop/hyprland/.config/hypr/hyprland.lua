@@ -34,8 +34,9 @@ require("config.monitors")
 ---------------------
 
 -- Set programs that you use
-local terminal       = 'ghostty -e /usr/bin/env zsh -c "tmux new-session -s $USER || tmux a"'
-local terminalNoTmux = "ghostty"
+local terminals      = require("config.terminal")
+local terminal       = terminals.tmux
+local terminalNoTmux = terminals.plain
 local fileManager    = "dolphin"
 local menu           = "wofi --show drun --matching fuzzy"
 local browser        = "brave"

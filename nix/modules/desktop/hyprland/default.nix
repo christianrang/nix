@@ -28,7 +28,9 @@
     ];
   };
 
-  flake.modules.hyprlandModule = { pkgs, config, ... }: {
+  flake.modules.hyprlandModule = { pkgs, config, ... }:
+    let terminal = config.custom.terminal;
+    in {
     options = {
       hyprlandModule.enable = lib.mkEnableOption "Enable Hyprland Module";
       hyprlandModule.suspendOnIdle = lib.mkEnableOption "suspend after 10 idle minutes";
@@ -57,6 +59,14 @@
       home.file."Pictures/wallpapers/catppuccin-sakura_tree.png".source =
         ./wallpapers/catppuccin-sakura_tree.png;
       xdg.configFile."hypr/config/monitors.lua".source = config.hyprlandModule.monitors;
+      xdg.configFile."hypr/config/terminal.lua".text = ''
+        return ${lib.generators.toLua { } {
+          tmux = terminal.runApp {
+            cmd = ''/usr/bin/env zsh -c "tmux new-session -s $USER || tmux a"'';
+          };
+          plain = lib.getExe terminal;
+        }}
+      '';
       xdg.configFile."hypr/hypridle-suspend.conf".text =
         lib.optionalString config.hyprlandModule.suspendOnIdle ''
           listener {

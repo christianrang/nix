@@ -1,26 +1,11 @@
 { self, lib, ... }:
-let
-  terminalPackageType = lib.types.addCheck lib.types.package (
-    pkg:
-    (pkg ? runApp && builtins.isFunction pkg.runApp)
-    && (pkg ? wrapApp && builtins.isFunction pkg.wrapApp)
-  ) // {
-    description = "package with passthru.runApp and passthru.wrapApp functions";
-  };
-in
 {
   flake.modules.wlrWhichKey =
     { config, pkgs, ... }:
     let
-      terminal = config.programs.wlr-which-key.terminalPackage;
+      terminal = config.custom.terminal;
     in
     {
-      options.programs.wlr-which-key.terminalPackage = lib.mkOption {
-        type = terminalPackageType;
-        default = self.packages.${pkgs.stdenv.hostPlatform.system}.ghostty;
-        description = "Terminal emulator package implementing runApp and wrapApp in passthru.";
-      };
-
       config = {
         programs.wlr-which-key = {
           enable = pkgs.stdenv.hostPlatform.isLinux;

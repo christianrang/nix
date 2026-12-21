@@ -2,6 +2,7 @@
   flake.modules.leaderKey = { pkgs, lib, config, ... }:
     let
       cfg = config.leaderKey;
+      terminal = config.custom.terminal;
 
       package = pkgs.stdenvNoCC.mkDerivation rec {
         pname = "leader-key";
@@ -125,13 +126,13 @@
                 key = "t";
                 type = "command";
                 label = "tmux";
-                value = ''open -na "${app "Alacritty"}" --args -e /usr/bin/env zsh -ic "tmux new-session -s $USER || tmux a"'';
+                value = ''${terminal.runApp { cmd = ''/usr/bin/env zsh -ic "tmux new-session -s $USER || tmux a"''; }} >/dev/null 2>&1 </dev/null &'';
               }
               {
                 key = "n";
-                type = "application";
+                type = "command";
                 label = "No tmux";
-                value = app "Alacritty";
+                value = ''${lib.getExe terminal} >/dev/null 2>&1 </dev/null &'';
               }
             ];
           }
