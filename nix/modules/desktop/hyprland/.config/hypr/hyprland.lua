@@ -284,9 +284,6 @@ hl.device({
     accel_profile = "custom 0 0.0 0.0",
 })
 
-hl.workspace_rule({ workspace = "10", on_created_empty = "brave --new-window neetcode.io" })
-
-
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
