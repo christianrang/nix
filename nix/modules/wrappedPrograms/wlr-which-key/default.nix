@@ -196,7 +196,7 @@
               {
                 key = "r";
                 desc = "read a book";
-                cmd = "$HOME/.config/hypr/scripts/books/open-books.sh";
+                cmd = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.open-books;
               }
               {
                 key = "v";

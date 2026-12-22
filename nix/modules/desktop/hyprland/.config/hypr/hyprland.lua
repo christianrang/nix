@@ -35,6 +35,7 @@ require("config.monitors")
 
 -- Set programs that you use
 local terminals      = require("config.terminal")
+local programs       = require("config.programs")
 local terminal       = terminals.tmux
 local terminalNoTmux = terminals.plain
 local fileManager    = "dolphin"
@@ -318,7 +319,7 @@ hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + SHIFT + F2", hl.dsp.exec_cmd(browser .. " --incognito"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("eww open --toggle bar"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(scripts .. "/change-system-theme"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(scripts .. "/books/open-books.sh"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(programs.openBooks))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen_state({ internal = 1, client = 0, action = "toggle" }))
 
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "left" }))

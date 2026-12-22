@@ -10,6 +10,7 @@
       self.modules.braveModule
       self.modules.chromiumModule
       self.modules.zathura
+      self.modules.openBooks
       self.modules.wlrWhichKey
     ];
 

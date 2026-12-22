@@ -1,4 +1,4 @@
-{ lib, ... }: {
+{ lib, self, ... }: {
   flake.nixosModules.hyprland = { pkgs, ... }: {
     programs.hyprland.enable = true;
 
@@ -65,6 +65,11 @@
             cmd = ''/usr/bin/env zsh -c "tmux new-session -s $USER || tmux a"'';
           };
           plain = lib.getExe terminal;
+        }}
+      '';
+      xdg.configFile."hypr/config/programs.lua".text = ''
+        return ${lib.generators.toLua { } {
+          openBooks = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.open-books;
         }}
       '';
       xdg.configFile."hypr/hypridle-suspend.conf".text =
