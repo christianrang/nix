@@ -1,4 +1,3 @@
-# nix/modules/wrappedPrograms/rex/default.nix
 {
   inputs,
   lib,
