@@ -17,6 +17,7 @@ let
       zshrc = pkgs.replaceVars ./.zshrc {
         ohmyzsh = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
         zshCustom = custom;
+        p10kConfig = "${./.p10k.zsh}";
       };
 
       zdotdir = pkgs.linkFarm "zdotdir" [
