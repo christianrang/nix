@@ -1,0 +1,41 @@
+@use "themes/theme";
+
+$main-bg-color: theme.$base;
+$main-text-color: theme.$text;
+
+.net-container {
+  background-color: $main-bg-color;
+  color: theme.$text;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+}
+
+.net-title {
+  font-weight: bold;
+  font-size: 15px;
+  color: theme.$text;
+}
+
+.divider {
+  background-color: $main-bg-color;
+  min-height: 1px;
+  margin: 4px 0;
+}
+
+.net-label {
+  color: theme.$text;
+}
+
+.net-val {
+  font-weight: bold;
+}
+
+.status-ok {
+  color: theme.$green;
+}
+
+.status-err {
+  color: theme.$red;
+}

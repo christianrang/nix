@@ -1,0 +1,58 @@
+(defvar time-visible false)
+;; Poll the script every 3 seconds
+(defpoll net_info :interval "5s"
+  :run-while time-visible
+  :initial '{"iface":"...","ssid":"Checking...","signal":"0","local_ip":"...","public_ip":"...","internet":"...","ping":"...","dns":"...", "tailscale": "..."}'
+  `~/.config/eww/windows/networking/main.sh`)
+
+;; The popup window definition
+(defwindow net_popup
+  :monitor 0
+  :geometry (geometry :x "10px"
+                      :y "45px"
+                      :width "675px"
+                      :height "220px"
+                      :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (net_widget))
+
+;; The UI layout
+(defwidget net_widget []
+  (box :class "net-container" :orientation "v" :space-evenly false :spacing 10
+    
+    ;; Header
+    (box :class "net-header" :orientation "h" :space-evenly false
+      (label :class "net-title" :text "    Network Diagnostics" :halign "start" :hexpand true))
+
+    (box :class "divider")
+
+    ;; Connection Rows
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "Connection:" :halign "start")
+      (label :class "net-val" :text "${net_info.ssid} (${net_info.signal}%)" :halign "end"))
+
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "Internet:" :halign "start")
+      (label :class "net-val ${net_info.internet == 'Online' ? 'status-ok' : 'status-err'}" 
+             :text "${net_info.internet} (${net_info.ping})" :halign "end"))
+
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "DNS Status:" :halign "start")
+      (label :class "net-val ${net_info.dns == 'OK' ? 'status-ok' : 'status-err'}" 
+             :text "${net_info.dns}" :halign "end"))
+
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "Local IP:" :halign "start")
+      (label :class "net-val" :text "${net_info.local_ip}" :halign "end"))
+
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "Public IP:" :halign "start")
+      (label :class "net-val" :text "${net_info.public_ip}" :halign "end"))
+
+
+    (box :class "net-row" :orientation "h"
+      (label :class "net-label" :text "Tailscale Connected" :halign "start")
+      (label :class "net-val ${net_info.tailscale == 'true' ? 'status-ok' : 'status-err'}" 
+        :text "${net_info.tailscale}" :halign "end"))))

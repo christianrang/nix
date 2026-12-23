@@ -106,3 +106,5 @@ $main-text-color: theme.$text;
 .low scale trough highlight {
   background-color: theme.$battery-bg1-low;
 }
+
+@import "./windows/networking/eww.scss";

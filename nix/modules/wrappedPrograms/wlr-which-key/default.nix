@@ -209,6 +209,11 @@
                       cmd = "/usr/bin/env zsh -c \"wifitui\"";
                     };
                   }
+                  {
+                    key = "s";
+                    desc = "status";
+                    cmd = "eww open --toggle net_popup";
+                  }
               {
                 key = "v";
                 desc = "vpn";
