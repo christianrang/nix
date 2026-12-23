@@ -14,7 +14,8 @@
 
 home-manager.users.crang = {
   imports = [ self.homeModules.crangModule ];
-  hyprlandModule.monitors = ./monitors.lua;
+  hyprlandModule.monitors = ./hyprland/monitors.lua;
+  hyprlandModule.noctalia = ./hyprland/noctalia.lua;
 
   home.packages = [
     (pkgs.writeShellApplication {
@@ -140,10 +141,18 @@ home-manager.users.crang = {
 
   environment.systemPackages = with pkgs; [
     protonup-ng
+    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-    environment.sessionVariables = {
+  environment.sessionVariables = {
     STEAM_EXTRA_COMPAT_TOOLS_PATHS = "\${HOME}/.steam/root/compatibilitytools.d";
+  };
+
+    programs.noctalia = {
+    enable = true;
+
+    # Enables NetworkManager, Bluetooth, UPower, and a power profile service.
+    recommendedServices.enable = true;
   };
 
 

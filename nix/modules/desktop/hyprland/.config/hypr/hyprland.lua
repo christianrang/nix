@@ -414,3 +414,4 @@ hl.bind(mainMod .. "+ space", hl.dsp.exec_cmd("wlr-which-key"))
 hl.bind("Print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
 
 require("config.private")
+require("config.noctalia")

@@ -39,6 +39,11 @@
         default = pkgs.writeText "monitors.lua" "";
         description = "Lua file with this host's monitor rules.";
       };
+      hyprlandModule.noctalia = lib.mkOption {
+        type = lib.types.path;
+        default = pkgs.writeText "noctalia.lua" "";
+        description = "Lua file with noctalia startup.";
+      };
     };
 
     config = lib.mkIf config.hyprlandModule.enable {
@@ -59,6 +64,7 @@
       home.file."Pictures/wallpapers/catppuccin-sakura_tree.png".source =
         ./wallpapers/catppuccin-sakura_tree.png;
       xdg.configFile."hypr/config/monitors.lua".source = config.hyprlandModule.monitors;
+      xdg.configFile."hypr/config/noctalia.lua".source = config.hyprlandModule.noctalia;
       xdg.configFile."hypr/config/terminal.lua".text = ''
         return ${lib.generators.toLua { } {
           tmux = terminal.runApp {
