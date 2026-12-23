@@ -199,6 +199,17 @@
                 cmd = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.open-books;
               }
               {
+                key = "n";
+                desc = "networking";
+                submenu = [
+                  {
+                    key = "n";
+                    desc = "nmtui";
+                    cmd = terminal.runApp {
+                      cmd = "/usr/bin/env zsh -c \"wifitui\"";
+                    };
+                  }
+              {
                 key = "v";
                 desc = "vpn";
                 submenu = [
@@ -228,17 +239,6 @@
                   }
                 ];
               }
-              {
-                key = "n";
-                desc = "networking";
-                submenu = [
-                  {
-                    key = "n";
-                    desc = "nmtui";
-                    cmd = terminal.runApp {
-                      cmd = "/usr/bin/env zsh -c \"wifitui\"";
-                    };
-                  }
                 ];
               }
             ];
