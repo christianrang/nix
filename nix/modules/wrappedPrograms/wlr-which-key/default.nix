@@ -244,11 +244,39 @@
                   }
                 ];
               }
+            ];
+          }
+              {
+                key = "s";
+                desc = "Night mode";
+                submenu = [
+                  {
+                    key = "n";
+                    desc = "On (3500K)";
+                    cmd = "hyprctl hyprsunset temperature 3500";
+                  }
+                  {
+                    key = "d";
+                    desc = "Deep Night (2500K + 80% gamma)";
+                    cmd = "hyprctl hyprsunset temperature 2500 && hyprctl hyprsunset gamma 80";
+                  }
+                  {
+                    key = "h";
+                    desc = "Dimmer (-10% gamma)";
+                    cmd = "hyprctl hyprsunset gamma -10%";
+                    keep_open = true;
+                  }
+                  {
+                    key = "l";
+                    desc = "Brighter (+10% gamma)";
+                    cmd = "hyprctl hyprsunset gamma +10%";
+                    keep_open = true;
+                  }
                 ];
               }
-            ];
-          };
+              ];
         };
       };
     };
+};
 }
