@@ -15,6 +15,7 @@
       self.modules.zsh
       self.modules.git
       self.modules.terminal
+      self.modules.whichKey
       self.modules.utilities
       self.modules.pass
     ];

@@ -17,12 +17,33 @@ in
     };
 
   flake.modules.terminal =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
+    let
+      terminal = config.custom.terminal;
+    in
     {
       options.custom.terminal = lib.mkOption {
         type = terminalPackageType;
         default = self.packages.${pkgs.stdenv.hostPlatform.system}.terminal;
         description = "Terminal emulator package implementing runApp and wrapApp in passthru.";
+      };
+
+      config.custom.whichKey.menu = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        t.submenu.n = {
+          desc = "new terminal";
+          submenu = {
+            t = {
+              desc = "tmux";
+              cmd = terminal.runApp {
+                cmd = "/usr/bin/env zsh -c \"tmux new-session -s $USER || tmux a\"";
+              };
+            };
+            n = {
+              desc = "No tmux";
+              cmd = lib.getExe terminal;
+            };
+          };
+        };
       };
     };
 }

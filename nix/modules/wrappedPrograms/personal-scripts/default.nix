@@ -118,6 +118,26 @@ in
       };
     in
     {
+      custom.whichKey.menu = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        d.submenu.g = {
+          desc = "git";
+          submenu = {
+            c = {
+              desc = "Clone";
+              cmd = "${lib.getExe scripts.gclone} -f wofi";
+            };
+            r = {
+              desc = "Review PR";
+              cmd = "${lib.getExe scripts.greview} -f wofi";
+            };
+            u = {
+              desc = "Update Cache";
+              cmd = "${lib.getExe scripts.gclone} update-cache";
+            };
+          };
+        };
+      };
+
       home.packages =
         [ pkgs.fd ]
         ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.choose-gui

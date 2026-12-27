@@ -2,6 +2,11 @@
   flake.modules.eww = { pkgs, lib, config, ... }: lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     home.packages = [ pkgs.eww pkgs.jq ];
 
+    custom.whichKey.menu.n.submenu.s = {
+      desc = "status";
+      cmd = "${lib.getExe pkgs.eww} open --toggle net_popup";
+    };
+
     xdg.configFile."eww" = {
       source = ./.config/eww;
       recursive = true;

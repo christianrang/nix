@@ -42,9 +42,20 @@ let
 in
 {
   flake.modules.wifitui =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
+    let
+      isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      wifitui = mkWifitui pkgs;
+    in
     {
-      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux (mkWifitui pkgs);
+      home.packages = lib.optional isLinux wifitui;
+
+      custom.whichKey.menu = lib.mkIf isLinux {
+        n.submenu.n = {
+          desc = "nmtui";
+          cmd = config.custom.terminal.runApp { cmd = lib.getExe wifitui; };
+        };
+      };
     };
 
   perSystem =

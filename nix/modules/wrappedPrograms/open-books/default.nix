@@ -24,11 +24,23 @@ in
 {
   flake.modules.openBooks =
     { pkgs, ... }:
-    {
-      home.packages = lib.optional pkgs.stdenv.hostPlatform.isLinux (mkOpenBooks {
+    let
+      isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      openBooks = mkOpenBooks {
         inherit pkgs;
         zathura = self.packages.${pkgs.stdenv.hostPlatform.system}.zathura;
-      });
+      };
+    in
+    {
+      home.packages = lib.optional isLinux openBooks;
+
+      custom.whichKey.menu = lib.mkIf isLinux {
+        r = {
+          desc = "read a book";
+          order = 80;
+          cmd = lib.getExe openBooks;
+        };
+      };
     };
 
   perSystem =

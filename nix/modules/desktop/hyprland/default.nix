@@ -57,6 +57,37 @@
         hyprland
       ];
 
+      custom.whichKey.menu =
+        let
+          hyprctl = lib.getExe' pkgs.hyprland "hyprctl";
+        in
+        {
+          p.submenu.l = {
+            desc = "Lock";
+            cmd = lib.getExe pkgs.hyprlock;
+          };
+          s.submenu = {
+            n = {
+              desc = "On (3500K)";
+              cmd = "${hyprctl} hyprsunset temperature 3500";
+            };
+            d = {
+              desc = "Deep Night (2500K + 80% gamma)";
+              cmd = "${hyprctl} hyprsunset temperature 2500 && ${hyprctl} hyprsunset gamma 80";
+            };
+            h = {
+              desc = "Dimmer (-10% gamma)";
+              cmd = "${hyprctl} hyprsunset gamma -10%";
+              keepOpen = true;
+            };
+            l = {
+              desc = "Brighter (+10% gamma)";
+              cmd = "${hyprctl} hyprsunset gamma +10%";
+              keepOpen = true;
+            };
+          };
+        };
+
       xdg.configFile."hypr" = {
         source = ./.config/hypr;
         recursive = true;
