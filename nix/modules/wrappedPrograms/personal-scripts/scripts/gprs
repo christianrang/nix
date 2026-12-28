@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+
+set -e
+
+HELP="
+Browse open GitHub PRs with a status preview
+
+USAGE:
+  gprs [flags]
+
+Flags:
+  -q, --requested     PRs requesting your review
+  -i, --involves      PRs involving you
+  (default)           PRs you authored
+
+Keys:
+  ctrl-n/ctrl-p       Move down/up
+  ctrl-d/ctrl-u       Scroll the preview
+  enter               Open in browser and quit
+  ctrl-o              Open in browser
+  ctrl-r              Reload
+"
+
+QUALIFIER="author:@me"
+
+if [ "$1" == "--preview" ]; then
+    MODE=preview
+    URL=$2
+elif [ "$1" == "--list" ]; then
+    MODE=list
+    QUALIFIER=$2
+else
+    while [ $# -gt 0 ]; do
+        case $1 in
+            "-h"|"--help") echo "$HELP"; exit 0 ;;
+            "-q"|"--requested") QUALIFIER="review-requested:@me"; shift ;;
+            "-i"|"--involves") QUALIFIER="involves:@me"; shift ;;
+            *) echo "Invalid option: '$1'"; echo "$HELP"; exit 1 ;;
+        esac
+    done
+fi
+
+function list() {
+    gh search prs --state open --limit 100 --sort updated \
+        --json url,number,title,repository,isDraft \
+        --template '{{range .}}{{.url}}{{"\t"}}{{.repository.nameWithOwner}}#{{.number}}{{"\t"}}{{if .isDraft}}[draft] {{end}}{{.title}}{{"\n"}}{{end}}' \
+        -- "$QUALIFIER" \
+        | column -t -s $'\t'
+}
+
+function preview() {
+    local cache="$GPRS_CACHE/$(printf '%s' "$URL" | tr -c 'a-zA-Z0-9' '_')"
+    if [ ! -s "$cache" ]; then
+        render > "$cache.tmp" || { cat "$cache.tmp"; rm -f "$cache.tmp"; return; }
+        mv "$cache.tmp" "$cache"
+    fi
+    cat "$cache"
+}
+
+function render() {
+    local json err
+    err=$(mktemp)
+    # Only surface gh's stderr on failure; it otherwise prints usage hints.
+    json=$(gh pr view "$URL" --json title,number,state,isDraft,author,headRefName,baseRefName,reviewDecision,mergeable,mergeStateStatus,additions,deletions,changedFiles,reviewRequests,latestReviews,statusCheckRollup,updatedAt,body 2>"$err") || { cat "$err"; rm -f "$err"; return 1; }
+    rm -f "$err"
+    jq -r '
+            def c(code): "\u001b[\(code)m\(.)\u001b[0m";
+            def color(s): if s == null then "\(.)" | c("2")
+                elif (s | test("^(SUCCESS|APPROVED|MERGEABLE|CLEAN)$")) then c("32")
+                elif (s | test("^(FAILURE|ERROR|CHANGES_REQUESTED|CONFLICTING|DIRTY|TIMED_OUT|CANCELLED|ACTION_REQUIRED|STARTUP_FAILURE)$")) then c("31")
+                elif (s | test("^(SKIPPED|NEUTRAL|STALE)$")) then c("2")
+                else c("33") end;
+            def status: if .__typename == "StatusContext" then .state
+                elif .status != "COMPLETED" then .status else .conclusion end;
+            def checkname: if .workflowName then "\(.workflowName) / \(.name)" else .name // .context end;
+            def rank: status | if test("^(FAILURE|ERROR|TIMED_OUT|CANCELLED|ACTION_REQUIRED|STARTUP_FAILURE)$") then 0
+                elif test("^(SUCCESS|SKIPPED|NEUTRAL|STALE)$") then 2 else 1 end;
+
+            ("#\(.number) \(.title)" | c("1")),
+            "\(.author.login)  \(.headRefName) → \(.baseRefName)  " + ("+\(.additions)" | c("32")) + " " + ("-\(.deletions)" | c("31")) + " in \(.changedFiles) files",
+            "",
+            "State:    " + (if .isDraft then "DRAFT" | c("2") else .state | color(.) end),
+            "Review:   " + ((.reviewDecision // "NONE") | if . == "" then "NONE" else . end | color(.)),
+            "Merge:    " + (.mergeable | color(.)) + " / " + (.mergeStateStatus | color(.)),
+            "Updated:  \(.updatedAt)",
+            "",
+            ("Reviews" | c("1")),
+            (if (.latestReviews | length) == 0 and (.reviewRequests | length) == 0 then "  none" | c("2") else empty end),
+            (.latestReviews[] | "  " + (.state | color(.)) + "  \(.author.login)"),
+            (.reviewRequests[] | "  " + ("REQUESTED" | c("33")) + "  \(.login // .name // .slug)"),
+            "",
+            ("Checks" | c("1")),
+            (if (.statusCheckRollup | length) == 0 then "  none" | c("2") else empty end),
+            (.statusCheckRollup | group_by(checkname) | map(max_by(.startedAt // "")) | sort_by(rank, checkname)[] | "  " + (status | color(.)) + "  \(checkname)"),
+            "",
+            ("Description" | c("1")),
+            (.body | if . == "" then "  none" | c("2") else . end)
+        ' <<<"$json"
+}
+
+case $MODE in
+    list) list; exit ;;
+    preview) preview; exit ;;
+esac
+
+GPRS_CACHE=$(mktemp -d)
+export GPRS_CACHE
+trap 'rm -rf "$GPRS_CACHE"' EXIT
+
+self=$(printf '%q' "$0")
+q=$(printf '%q' "$QUALIFIER")
+
+case $(uname) in
+    Darwin) opener=open ;;
+    *) opener=xdg-open ;;
+esac
+
+list | fzf --ansi --layout=reverse --delimiter='\s+' --with-nth=2.. \
+    --prompt "$QUALIFIER > " \
+    --header 'enter: open  ctrl-o: open (stay)  ctrl-r: reload' \
+    --preview "$self --preview {1}" \
+    --preview-window 'right,60%,wrap' \
+    --bind 'ctrl-n:down,ctrl-p:up,ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' \
+    --bind "ctrl-r:reload(rm -f \"\$GPRS_CACHE\"/*; $self --list $q)" \
+    --bind "ctrl-o:execute-silent($opener {1})" \
+    --bind "enter:become($opener {1})" \
+    || true

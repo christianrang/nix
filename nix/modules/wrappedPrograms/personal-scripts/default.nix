@@ -102,9 +102,25 @@ let
             --replace-fail '~/.bin/sessionizer' '${sessionizer}/bin/sessionizer'
         '';
       };
+
+      gprs = mkScript {
+        name = "gprs";
+        deps =
+          with pkgs;
+          [
+            fzf
+            gh
+            jq
+          ]
+          ++ lib.optionals pkgs.stdenv.isLinux [
+            pkgs.util-linux
+            pkgs.xdg-utils
+          ];
+      };
     in
     {
       inherit
+        gprs
         sessionizer
         sessionizer-pick
         gclone
@@ -114,6 +130,7 @@ let
 
   names = [
     "gclone"
+    "gprs"
     "greview"
     "sessionizer"
     "sessionizer-pick"
@@ -178,6 +195,7 @@ in
       packages = {
         inherit (scripts)
           gclone
+          gprs
           greview
           sessionizer
           sessionizer-pick
