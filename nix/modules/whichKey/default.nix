@@ -130,6 +130,10 @@ in
               desc = "obsidian";
               order = 70;
             };
+            g = {
+              desc = "Games";
+              order = 85;
+            };
             n = {
               desc = "networking";
               order = 90;

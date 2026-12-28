@@ -17,29 +17,12 @@ home-manager.users.crang = {
   hyprlandModule.monitors = ./hyprland/monitors.lua;
   hyprlandModule.noctalia = ./hyprland/noctalia.lua;
 
-  home.packages = [
-    (pkgs.writeShellApplication {
-      name = "wofi-steam";
-      runtimeInputs = [ pkgs.wofi pkgs.gawk pkgs.coreutils ];
-      text = builtins.readFile ./wofi-steam.sh;
-    })
-  ];
-
-  programs.wlr-which-key.settings.menu = [
-    {
-      key = "s";
-      desc = "Steam";
-      submenu = [
-        { key = "s"; desc = "Open Steam"; cmd = "steam"; }
-        { key = "f"; desc = "Find game"; cmd = "wofi-steam"; }
-      ];
-    }
-  ];
 };
 
     imports = [
       self.nixosModules.betaHardware
       self.nixosModules.hyprland
+      self.nixosModules.steam
     ];
 
     # Needed so you can keep rebuilding from this flake after the first switch.
@@ -112,18 +95,6 @@ home-manager.users.crang = {
 
     programs.firefox.enable = true;
 
-      programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = true; # Open ports for Steam Remote Play
-    dedicatedServer.openFirewall = true; # Open ports for Source Dedicated Server
-    
-    # Enable Gamescope (the micro-compositor used on the Steam Deck)
-    gamescopeSession.enable = true;
-  };
-
-  # Optimize system performance for gaming on demand
-  programs.gamemode.enable = true;
-
     hardware.xpadneo.enable = true;
 
     hardware.bluetooth = {
@@ -140,13 +111,8 @@ home-manager.users.crang = {
 };
 
   environment.systemPackages = with pkgs; [
-    protonup-ng
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
-
-  environment.sessionVariables = {
-    STEAM_EXTRA_COMPAT_TOOLS_PATHS = "\${HOME}/.steam/root/compatibilitytools.d";
-  };
 
     programs.noctalia = {
     enable = true;
