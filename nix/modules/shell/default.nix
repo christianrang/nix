@@ -4,6 +4,8 @@
       bat
       jq
       tealdeer
+      ripgrep
+      nh
     ];
 
     imports = [
