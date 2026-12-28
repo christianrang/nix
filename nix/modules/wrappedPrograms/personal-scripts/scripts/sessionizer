@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# copied from https://github.com/ThePrimeagen
+
+if [[ $# -eq 1 ]]; then
+    dir=$1
+    name=$(sessionizer-pick --name "$dir")
+else
+    picked=$(sessionizer-pick) || exit 0
+    IFS=$'\t' read -r name dir <<<"$picked"
+fi
+
+open_herdr() {
+    local id
+    id=$(herdr workspace list | jq -r --arg l "$name" '.result.workspaces[] | select(.label == $l) | .workspace_id' | head -n1)
+    if [[ -n $id ]]; then
+        herdr workspace focus "$id" >/dev/null
+    else
+        herdr workspace create --cwd "$dir" --label "$name" --focus >/dev/null
+    fi
+}
+
+open_rex() {
+    rex do sessionizer dir="$dir" name="$name" >/dev/null
+}
+
+open_tmux() {
+    if [[ -z $TMUX ]]; then
+        tmux new-session -A -s "$name" -c "$dir"
+        return
+    fi
+    tmux has-session -t="$name" 2>/dev/null || tmux new-session -ds "$name" -c "$dir"
+    tmux switch-client -t "$name"
+}
+
+if [[ -n $HERDR_SOCKET_PATH || -n $HERDR_PANE_ID ]]; then
+    open_herdr
+elif [[ -n $REX_BLOCK && -z $TMUX ]]; then
+    open_rex
+else
+    open_tmux
+fi

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+# Prints "<session name>\t<dir>" for a picked project, worktree, or jj workspace.
+#   sessionizer-pick
+#   sessionizer-pick --name DIR [--worktree BRANCH | --workspace NAME]
+
+# Rex's init.lua calls --name too, so session labels match across multiplexers.
+session_name() {
+    local name
+    name=$(basename "$1" | tr . _)
+    case $2 in
+    --worktree) name="$name/$3" ;;
+    --workspace) [[ $3 != default ]] && name="${name}_$(printf "%s" "$3" | tr .: __)" ;;
+    esac
+    printf "%s\n" "$name"
+}
+
+if [[ $1 == --name ]]; then
+    session_name "${@:2}"
+    exit 0
+fi
+
+jj_base=~/progdev/jj
+git_base=~/progdev
+
+if [[ -z $DEVPATHS ]]; then
+    jj_paths=$(fd --exact-depth=3 --base-directory "$jj_base")
+    git_paths=$(fd --exact-depth=3 --base-directory "$git_base" | rg -P '^(?!jj|go).*')
+    # jj listed first so dedupe drops the git copy (including bare <name>.git clones)
+    DEVPATHS=$(printf "%s\n%s\n" "$jj_paths" "$git_paths" | awk '{k=$0; sub(/\.git\/$/, "/", k)} !seen[k]++')
+fi
+
+suffix=$(printf "%s\n" "$DEVPATHS" | fzf)
+[[ -z $suffix ]] && exit 1
+
+if [[ -d $jj_base/$suffix ]]; then
+    selected=$jj_base/$suffix
+    repo=$selected
+    # repo may be nested as <dir>/<basename> alongside workspace dirs
+    if ! jj -R "$repo" root --ignore-working-copy &>/dev/null; then
+        repo="$selected/$(basename "$selected")"
+    fi
+    workspaces=$(jj -R "$repo" workspace list --ignore-working-copy -T 'name ++ "\t" ++ self.root() ++ "\n"' 2>/dev/null)
+    if [[ $(printf "%s\n" "$workspaces" | grep -c .) -gt 1 ]]; then
+        picked=$(printf "%s\n" "$workspaces" | fzf --delimiter='\t' --with-nth=1)
+        [[ -z $picked ]] && exit 1
+        printf "%s\t%s\n" "$(session_name "$selected" --workspace "$(cut -f1 <<<"$picked")")" "$(cut -f2 <<<"$picked")"
+        exit 0
+    fi
+else
+    selected=$git_base/$suffix
+    worktrees=$(git -C "$selected" worktree list 2>/dev/null | grep -v '(bare)$')
+    if [[ -n $worktrees && "$(awk '{print $1}' <<<"$worktrees")/" != "$selected" ]]; then
+        picked=$(printf "%s\n" "$worktrees" | fzf)
+        [[ -z $picked ]] && exit 1
+        branch=$(awk '{print $3}' <<<"$picked" | tr -d '[]')
+        printf "%s\t%s\n" "$(session_name "$selected" --worktree "$branch")" "$(awk '{print $1}' <<<"$picked")"
+        exit 0
+    fi
+fi
+
+printf "%s\t%s\n" "$(session_name "$selected")" "$selected"

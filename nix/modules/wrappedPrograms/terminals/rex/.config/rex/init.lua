@@ -66,7 +66,16 @@ local function open_session(label, dir)
   rex.client.queue("session.select", { session_id = id })
 end
 
--- Same flow as ~/.bin/tmux-sessionizer, using the command palette instead of fzf.
+-- Labels come from sessionizer-pick so they match sessions the shell script opens.
+local function session_name(dir, kind, value)
+  local argv = { HOME .. "/.bin/sessionizer-pick", "--name", dir }
+  if kind then argv[#argv + 1] = "--" .. kind; argv[#argv + 1] = value end
+  local r = run(argv)
+  if not r.ok then error("sessionizer-pick: " .. r.stderr, 0) end
+  return (r.stdout:gsub("\n$", ""))
+end
+
+-- Same flow as ~/.bin/sessionizer, using the command palette instead of fzf.
 local function project_items()
   local items, seen = {}, {}
   local function add(source, base, filter)
@@ -86,7 +95,8 @@ local function project_items()
   return items
 end
 
-local function pick_git_worktree(dir, name)
+local function pick_git_worktree(dir)
+  local name = session_name(dir)
   local r = run({ "git", "worktree", "list" }, dir)
   if not r.ok then return dir, name end
   local items = {}
@@ -100,11 +110,12 @@ local function pick_git_worktree(dir, name)
   local path = pick("Worktree", items)
   if path == nil then return nil end
   for _, it in ipairs(items) do
-    if it.id == path then return path, name .. "/" .. it.title end
+    if it.id == path then return path, session_name(dir, "worktree", it.title) end
   end
 end
 
-local function pick_jj_workspace(dir, name)
+local function pick_jj_workspace(dir)
+  local name = session_name(dir)
   local repo = dir
   if not run({ "jj", "-R", repo, "root", "--ignore-working-copy" }).ok then
     repo = dir .. "/" .. basename(dir)
@@ -120,33 +131,27 @@ local function pick_jj_workspace(dir, name)
   local ws = pick("Workspace", items)
   if ws == nil then return nil end
   for _, it in ipairs(items) do
-    if it.id == ws then
-      if ws ~= "default" then name = name .. "_" .. ws:gsub("[.:]", "_") end
-      return it.root, name
-    end
+    if it.id == ws then return it.root, session_name(dir, "workspace", ws) end
   end
 end
 
 rex.action{
   name = "sessionizer",
   title = "Sessionizer",
-  args = { dir = "string?" },
+  args = { dir = "string?", name = "string?" },
   run = function(ctx, args)
-    local dir = args.dir
-    local from_picker = dir == nil
-    local jj = false
-    if from_picker then
-      local items = project_items()
-      dir = pick("Project", items)
+    local dir, name = args.dir, args.name
+    if dir == nil then
+      dir = pick("Project", project_items())
       if dir == nil then return end
-      jj = dir:find(HOME .. "/progdev/jj/", 1, true) == 1
-    end
-    local name = basename(dir):gsub("%.", "_")
-    if from_picker then
-      if jj then dir, name = pick_jj_workspace(dir, name) else dir, name = pick_git_worktree(dir, name) end
+      if dir:find(HOME .. "/progdev/jj/", 1, true) == 1 then
+        dir, name = pick_jj_workspace(dir)
+      else
+        dir, name = pick_git_worktree(dir)
+      end
       if dir == nil then return end
     end
-    open_session(name, dir)
+    open_session(name or session_name(dir), dir)
   end,
 }
 

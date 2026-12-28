@@ -22,25 +22,25 @@ settings = "prefix+comma"
 [[keys.command]]
 key = "prefix+m"
 type = "shell"
-command = "~/.bin/tmux-sessionizer ~"
+command = "~/.bin/sessionizer ~"
 description = "workspace: ~"
 
 [[keys.command]]
 key = "prefix+shift+m"
 type = "shell"
-command = "~/.bin/tmux-sessionizer ~/.config"
+command = "~/.bin/sessionizer ~/.config"
 description = "workspace: ~/.config"
 
 [[keys.command]]
 key = "prefix+shift+n"
 type = "shell"
-command = "~/.bin/tmux-sessionizer ~/vaults"
+command = "~/.bin/sessionizer ~/vaults"
 description = "workspace: ~/vaults"
 
 [[keys.command]]
 key = "prefix+ctrl+f"
 type = "popup"
-command = "~/.bin/tmux-sessionizer"
+command = "~/.bin/sessionizer"
 description = "sessionizer"
 width = "80%"
 height = "80%"

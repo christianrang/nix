@@ -39,20 +39,27 @@ let
       ];
       darwin = lib.optional pkgs.stdenv.isDarwin pkgs.choose-gui;
 
-      tmux-sessionizer = mkScript {
-        name = "tmux-sessionizer";
+      sessionizer-pick = mkScript {
+        name = "sessionizer-pick";
         deps =
           (with pkgs; [
             fd
             fzf
-            jq
             ripgrep
           ])
           ++ [
             git
             jujutsu
-            tmux
           ];
+      };
+
+      sessionizer = mkScript {
+        name = "sessionizer";
+        deps = [
+          pkgs.jq
+          sessionizer-pick
+          tmux
+        ];
       };
 
       gclone = mkScript {
@@ -92,18 +99,24 @@ let
           ++ darwin;
         postInstall = ''
           substituteInPlace $out/bin/greview \
-            --replace-fail '~/.bin/tmux-sessionizer' '${tmux-sessionizer}/bin/tmux-sessionizer'
+            --replace-fail '~/.bin/sessionizer' '${sessionizer}/bin/sessionizer'
         '';
       };
     in
     {
-      inherit tmux-sessionizer gclone greview;
+      inherit
+        sessionizer
+        sessionizer-pick
+        gclone
+        greview
+        ;
     };
 
   names = [
     "gclone"
     "greview"
-    "tmux-sessionizer"
+    "sessionizer"
+    "sessionizer-pick"
   ];
 in
 {
@@ -163,7 +176,12 @@ in
     in
     {
       packages = {
-        inherit (scripts) gclone greview tmux-sessionizer;
+        inherit (scripts)
+          gclone
+          greview
+          sessionizer
+          sessionizer-pick
+          ;
       };
 
       apps = lib.genAttrs names (name: {

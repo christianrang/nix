@@ -31,8 +31,8 @@
           (config.custom.terminal.wrapApp {
             name = "greview-terminal";
             cmd = ''/usr/bin/env zsh -ic "${
-              self.packages.${pkgs.stdenv.hostPlatform.system}.tmux-sessionizer
-            }/bin/tmux-sessionizer '$1'"'';
+              self.packages.${pkgs.stdenv.hostPlatform.system}.sessionizer
+            }/bin/sessionizer '$1'"'';
           })
         ];
       }
