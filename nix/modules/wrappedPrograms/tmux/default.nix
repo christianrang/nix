@@ -6,7 +6,11 @@
 }:
 let
   mkTmux =
-    pkgs:
+    {
+      pkgs,
+      sessionizer,
+      gclone,
+    }:
     let
       plugins = with pkgs.tmuxPlugins; [
         sensible
@@ -17,6 +21,8 @@ let
 
       conf = pkgs.replaceVars ./.config/tmux/tmux.conf {
         plugins = lib.concatMapStringsSep "\n" (plugin: "run-shell ${plugin.rtp}") plugins;
+        sessionizer = lib.getExe sessionizer;
+        gclone = lib.getExe gclone;
       };
 
       tools =
@@ -34,6 +40,7 @@ let
         wrapProgram $out/bin/tmux \
           --add-flags "-f ${conf}" \
           --run 'export TMUX_TMPDIR="''${TMUX_TMPDIR:-''${XDG_RUNTIME_DIR:-/tmp}}"' \
+          --prefix PATH : $out/bin \
           --suffix PATH : ${lib.makeBinPath tools}
       '';
       meta.mainProgram = "tmux";
@@ -43,13 +50,17 @@ in
   flake.modules.tmux =
     { pkgs, ... }:
     {
-      home.packages = [ (mkTmux pkgs) ];
+      home.packages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.tmux ];
     };
 
   perSystem =
     { pkgs, self', ... }:
     {
-      packages.tmux = mkTmux pkgs;
+      packages.tmux = mkTmux {
+        inherit pkgs;
+        sessionizer = self'.packages.sessionizer-bare;
+        gclone = self'.packages.gclone;
+      };
 
       apps.tmux = {
         type = "app";

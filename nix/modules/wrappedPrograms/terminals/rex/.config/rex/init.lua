@@ -68,14 +68,14 @@ end
 
 -- Labels come from sessionizer-pick so they match sessions the shell script opens.
 local function session_name(dir, kind, value)
-  local argv = { HOME .. "/.bin/sessionizer-pick", "--name", dir }
+  local argv = { "@sessionizerPick@", "--name", dir }
   if kind then argv[#argv + 1] = "--" .. kind; argv[#argv + 1] = value end
   local r = run(argv)
   if not r.ok then error("sessionizer-pick: " .. r.stderr, 0) end
   return (r.stdout:gsub("\n$", ""))
 end
 
--- Same flow as ~/.bin/sessionizer, using the command palette instead of fzf.
+-- Same flow as the sessionizer script, using the command palette instead of fzf.
 local function project_items()
   local items, seen = {}, {}
   local function add(source, base, filter)
@@ -234,8 +234,8 @@ bind("shift+m", "sessionizer", { dir = HOME .. "/.config" })
 bind("shift+n", "sessionizer", { dir = HOME .. "/vaults" })
 bind("ctrl+f", "sessionizer")
 
-bind("shift+k", "tab_run", { command = { HOME .. "/.bin/gclone" } })
-bind("ctrl+g", "tab_run", { command = { HOME .. "/.bin/gclone" } })
+bind("shift+k", "tab_run", { command = { "@gclone@" } })
+bind("ctrl+g", "tab_run", { command = { "@gclone@" } })
 bind("e", "tab_run", { command = { "sh", "-c", 'exec "${EDITOR:-nvim}"' } })
 bind("ctrl+e", "tab_run", { command = { "sh", "-c", 'exec "${EDITOR:-nvim}"' } })
 

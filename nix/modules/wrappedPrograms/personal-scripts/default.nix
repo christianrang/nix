@@ -10,7 +10,7 @@ let
       pkgs,
       git,
       jujutsu,
-      tmux,
+      tmux ? null,
     }:
     let
       mkScript =
@@ -53,14 +53,21 @@ let
           ];
       };
 
-      sessionizer = mkScript {
-        name = "sessionizer";
-        deps = [
-          pkgs.jq
-          sessionizer-pick
-          tmux
-        ];
-      };
+      mkSessionizer =
+        extraDeps:
+        mkScript {
+          name = "sessionizer";
+          deps = [
+            pkgs.jq
+            sessionizer-pick
+          ] ++ extraDeps;
+        };
+
+      sessionizer = mkSessionizer [ tmux ];
+
+      # tmux's own config calls this one. The tmux wrapper puts itself on PATH,
+      # and wrapping tmux here would make the two packages depend on each other.
+      sessionizer-bare = mkSessionizer [ ];
 
       gclone = mkScript {
         name = "gclone";
@@ -122,6 +129,7 @@ let
       inherit
         gprs
         sessionizer
+        sessionizer-bare
         sessionizer-pick
         gclone
         greview
@@ -177,13 +185,6 @@ in
         [ pkgs.fd ]
         ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.choose-gui
         ++ map (name: scripts.${name}) names;
-
-      home.file = lib.listToAttrs (
-        map (name: {
-          name = ".bin/${name}";
-          value.source = "${scripts.${name}}/bin/${name}";
-        }) names
-      );
     };
 
   perSystem =
@@ -203,6 +204,7 @@ in
           gprs
           greview
           sessionizer
+          sessionizer-bare
           sessionizer-pick
           ;
       };

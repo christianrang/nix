@@ -22,25 +22,25 @@ settings = "prefix+comma"
 [[keys.command]]
 key = "prefix+m"
 type = "shell"
-command = "~/.bin/sessionizer ~"
+command = "@sessionizer@ ~"
 description = "workspace: ~"
 
 [[keys.command]]
 key = "prefix+shift+m"
 type = "shell"
-command = "~/.bin/sessionizer ~/.config"
+command = "@sessionizer@ ~/.config"
 description = "workspace: ~/.config"
 
 [[keys.command]]
 key = "prefix+shift+n"
 type = "shell"
-command = "~/.bin/sessionizer ~/vaults"
+command = "@sessionizer@ ~/vaults"
 description = "workspace: ~/vaults"
 
 [[keys.command]]
 key = "prefix+ctrl+f"
 type = "popup"
-command = "~/.bin/sessionizer"
+command = "@sessionizer@"
 description = "sessionizer"
 width = "80%"
 height = "80%"
@@ -48,7 +48,7 @@ height = "80%"
 [[keys.command]]
 key = "prefix+ctrl+g"
 type = "popup"
-command = "~/.bin/gclone"
+command = "@gclone@"
 description = "gclone"
 width = "80%"
 height = "80%"
@@ -56,7 +56,7 @@ height = "80%"
 [[keys.command]]
 key = "prefix+shift+k"
 type = "popup"
-command = "~/.bin/gclone"
+command = "@gclone@"
 description = "gclone"
 width = "80%"
 height = "80%"

@@ -1,13 +1,21 @@
 {
   inputs,
+  self,
   lib,
   ...
 }:
 let
   mkRex =
-    pkgs:
+    {
+      pkgs,
+      sessionizer-pick,
+      gclone,
+    }:
     let
-      configFile = ./.config/rex/init.lua;
+      configFile = pkgs.replaceVars ./.config/rex/init.lua {
+        sessionizerPick = lib.getExe sessionizer-pick;
+        gclone = lib.getExe gclone;
+      };
 
       rexWrapped = pkgs.symlinkJoin {
         name = "rex-wrapped";
@@ -20,6 +28,8 @@ let
         '';
         meta.mainProgram = "rex";
         passthru = {
+          inherit configFile;
+
           # Rex has no window class, so `class` is accepted and ignored.
           runApp =
             {
@@ -94,16 +104,23 @@ in
 {
   flake.modules.rex =
     { pkgs, ... }:
+    let
+      scripts = self.packages.${pkgs.stdenv.hostPlatform.system};
+      rex = mkRex {
+        inherit pkgs;
+        inherit (scripts) sessionizer-pick gclone;
+      };
+    in
     {
       imports = [ inputs.rex.homeManagerModules.default ];
 
       programs.rex = {
         enable = true;
-        package = mkRex pkgs;
+        package = rex;
         # ~/.ssh/config isn't home-manager managed; `rex terminfo setup` adds the guard there.
         sshGuard = false;
         # The app-launched server doesn't see the wrapper's REX_CONFIG.
-        config = ./.config/rex/init.lua;
+        config = rex.configFile;
       };
 
       home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (mkRexApp pkgs);
@@ -120,7 +137,10 @@ in
   perSystem =
     { pkgs, self', ... }:
     {
-      packages.rex = mkRex pkgs;
+      packages.rex = mkRex {
+        inherit pkgs;
+        inherit (self'.packages) sessionizer-pick gclone;
+      };
 
       apps.rex = {
         type = "app";

@@ -20,7 +20,7 @@
         meta.platforms = lib.platforms.darwin;
       };
 
-      gprs = self.packages.${pkgs.stdenv.hostPlatform.system}.gprs;
+      inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) gclone gprs greview;
 
       hmApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
       app = name: "${hmApps}/${name}.app";
@@ -211,13 +211,13 @@
                     type = "command";
                     label = "Clone";
                     # Login shell for PATH, since Leader Key runs commands with a bare one.
-                    value = ''/bin/zsh -lic "$HOME/.bin/gclone -f choose" </dev/null'';
+                    value = ''/bin/zsh -lic "${lib.getExe gclone} -f choose" </dev/null'';
                   }
                   {
                     key = "r";
                     type = "command";
                     label = "Review PR";
-                    value = ''/bin/zsh -lic "$HOME/.bin/greview -f choose" </dev/null'';
+                    value = ''/bin/zsh -lic "${lib.getExe greview} -f choose" </dev/null'';
                   }
                   {
                     key = "p";
@@ -230,7 +230,7 @@
                     key = "m";
                     type = "command";
                     label = "My review requests";
-                    value = ''/bin/zsh -lic "$HOME/.bin/greview -q -f choose" </dev/null'';
+                    value = ''/bin/zsh -lic "${lib.getExe greview} -q -f choose" </dev/null'';
                   }
                 ];
               }
