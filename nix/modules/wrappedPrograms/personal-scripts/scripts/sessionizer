@@ -21,7 +21,10 @@ open_herdr() {
 }
 
 open_rex() {
-    rex do sessionizer dir="$dir" name="$name" >/dev/null
+    # rex can't pick a client itself when several apps are attached (e.g. a stale one left over after a rebuild)
+    local client=${REX_CLIENT:-$(rex client ls -s "$REX_BLOCK" --json |
+        jq -r '[.clients[] | select(.info.kind == "app")] | sort_by(.connected_at) | last | .client_id // empty')}
+    rex ${client:+-C "$client"} do sessionizer dir="$dir" name="$name" >/dev/null
 }
 
 open_tmux() {
