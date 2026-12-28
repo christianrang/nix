@@ -13,7 +13,8 @@
   flake.nixosModules.frameworkModule = { pkgs, ... }: {
     home-manager.users.crang = {
       imports = [ self.homeModules.crangModule ];
-      hyprlandModule.monitors = ./monitors.lua;
+      hyprlandModule.monitors = ./hyprland/monitors.lua;
+      hyprlandModule.noctalia = ./hyprland/noctalia.lua;
       hyprlandModule.suspendOnIdle = true;
     };
 
@@ -128,7 +129,16 @@
 
       libimobiledevice
       ifuse # optional, to mount using 'ifuse'
+
+      inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
+
+    programs.noctalia = {
+        enable = true;
+
+        # Enables NetworkManager, Bluetooth, UPower, and a power profile service.
+        recommendedServices.enable = true;
+    };
 
     services.usbmuxd.enable = true;
 

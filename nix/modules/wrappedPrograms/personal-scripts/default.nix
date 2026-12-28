@@ -138,8 +138,9 @@ let
 in
 {
   flake.modules.personal-scripts =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     let
+      terminal = config.custom.terminal;
       scripts = mkScripts {
         inherit pkgs;
         git = self.packages.${pkgs.stdenv.hostPlatform.system}.git;
@@ -163,6 +164,10 @@ in
             u = {
               desc = "Update Cache";
               cmd = "${lib.getExe scripts.gclone} update-cache";
+            };
+            p = {
+              desc = "My PRs";
+              cmd = ''${terminal.runApp { cmd = lib.getExe scripts.gprs; title = "gprs"; }} >/dev/null 2>&1 </dev/null &'';
             };
           };
         };
