@@ -34,6 +34,7 @@
               self.packages.${pkgs.stdenv.hostPlatform.system}.sessionizer
             }/bin/sessionizer '$1'"'';
           })
+          pkgs.spotify
         ];
       }
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
