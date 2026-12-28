@@ -1,4 +1,4 @@
-{ ... }: {
+{ self, ... }: {
   flake.modules.leaderKey = { pkgs, lib, config, ... }:
     let
       cfg = config.leaderKey;
@@ -19,6 +19,8 @@
         '';
         meta.platforms = lib.platforms.darwin;
       };
+
+      gprs = self.packages.${pkgs.stdenv.hostPlatform.system}.gprs;
 
       hmApps = "${config.home.homeDirectory}/Applications/Home Manager Apps";
       app = name: "${hmApps}/${name}.app";
@@ -216,6 +218,13 @@
                     type = "command";
                     label = "Review PR";
                     value = ''/bin/zsh -lic "$HOME/.bin/greview -f choose" </dev/null'';
+                  }
+                  {
+                    key = "p";
+                    type = "command";
+                    label = "My PRs";
+                    # AeroSpace floats windows titled gprs.
+                    value = ''${terminal.runApp { cmd = lib.getExe gprs; title = "gprs"; }} >/dev/null 2>&1 </dev/null &'';
                   }
                   {
                     key = "m";

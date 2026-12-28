@@ -77,6 +77,10 @@ enter = 'mode main'
 esc = 'mode main'
 
 
+[[on-window-detected]]
+if.window-title-regex-substring = '^gprs$'
+run = 'layout floating'
+
 [workspace-to-monitor-force-assignment]
 1 = 'DELL S3425DW'
 2 = 'Built-in Retina Display'
