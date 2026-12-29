@@ -1,4 +1,4 @@
--- Ported from ~/.config/tmux/tmux.conf; prefix is ctrl+b.
+-- Ported from ~/.config/tmux/tmux.conf; prefix is ctrl+space.
 local HOME = os.getenv("HOME")
 local SHELL = "com.superlogical.terminal.shell"
 local TERMINAL = "com.superlogical.terminal"
@@ -211,10 +211,10 @@ rex.action{
   end,
 }
 
-local P = "ctrl+b>"
+local P = "ctrl+space>"
 local function bind(key, action, args) rex.bind(P .. key, action, args) end
 
-bind("ctrl+b", "pane.send_key", { key = "ctrl+b" })
+bind("ctrl+space", "pane.send_key", { key = "ctrl+space" })
 
 bind("h", "pane.focus.left")
 bind("j", "pane.focus.down")
