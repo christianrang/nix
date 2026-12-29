@@ -29,7 +29,7 @@
     ];
 
     services.avahi = {
-      nssmdns = true;
+      nssmdns4 = true;
       enable = true;
       publish = {
         enable = true;
@@ -55,8 +55,8 @@
     time.timeZone = "America/New_York";
     i18n.defaultLocale = "en_US.UTF-8";
 
-    # ── Graphics / OpenGL ────────────────────────────────────────────────────────
-    hardware.opengl = {
+    # ── Graphics ─────────────────────────────────────────────────────────────────
+    hardware.graphics = {
       enable = true;
     };
 

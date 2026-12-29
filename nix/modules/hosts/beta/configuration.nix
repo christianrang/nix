@@ -32,7 +32,7 @@ home-manager.users.crang = {
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
 
-    networking.hostName = "nixos";
+    networking.hostName = "beta";
     networking.networkmanager.enable = true;
 
     time.timeZone = "America/New_York";
@@ -51,7 +51,6 @@ home-manager.users.crang = {
     };
 
     # GNOME desktop.
-    services.displayManager.gdm.enable = true;
     services.desktopManager.gnome.enable = true;
 
     services.desktopManager.plasma6.enable = true;
@@ -144,7 +143,7 @@ home-manager.users.crang = {
     services.openssh = {
       enable = true;
       settings = {
-        PasswordAuthentication = true; # Set to false for key-only security
+        PasswordAuthentication = false;
         PermitRootLogin = "prohibit-password";
       };
     };
