@@ -34,11 +34,14 @@
               self.packages.${pkgs.stdenv.hostPlatform.system}.sessionizer
             }/bin/sessionizer '$1'"'';
           })
-          pkgs.spotify
         ];
       }
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
         lib.mkMerge [
+          {
+            # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
+            home.packages = [ pkgs.spotify ];
+          }
           (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
             hyprlandModule.enable = true;
           })
