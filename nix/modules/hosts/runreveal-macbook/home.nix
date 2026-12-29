@@ -5,7 +5,7 @@ in {
     inputs.home-manager.lib.homeManagerConfiguration {
       pkgs = import inputs.nixpkgs {
         system = "aarch64-darwin";
-        overlays = [ self.overlays.braveDarwin ];
+        overlays = [ self.overlays.braveDarwin self.overlays.darwinIncompatiblePointerTypes ];
       };
       modules = [ self.homeModules.runrevealMacbookModule ];
     };
