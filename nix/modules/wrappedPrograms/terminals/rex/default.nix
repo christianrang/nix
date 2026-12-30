@@ -123,6 +123,12 @@ in
         config = rex.configFile;
       };
 
+      # The server outlives the app and doesn't watch its config.
+      xdg.configFile."rex/init.lua".onChange = ''
+        ${lib.getExe rex} config reload --autostart=false \
+          || echo "rex: config not reloaded (is the server running?)" >&2
+      '';
+
       home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (mkRexApp pkgs);
 
       # Sparkle can't update an app in the read-only store; bump the dmg here instead.
