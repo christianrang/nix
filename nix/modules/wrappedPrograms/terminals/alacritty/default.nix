@@ -53,6 +53,8 @@ let
         '';
         meta.mainProgram = "alacritty";
         passthru = {
+          inherit setTheme configDir;
+
           runApp =
             {
               cmd,
@@ -106,12 +108,28 @@ let
 in
 {
   flake.modules.alacritty =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
+    let
+      alacritty = mkAlacritty pkgs;
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+    in
     {
       home.packages = [
-        (mkAlacritty pkgs)
+        alacritty
         pkgs.nerd-fonts.hack
       ];
+
+      # Alacritty.app is launched without the wrapper, so it reads the default config path.
+      xdg.configFile."alacritty/alacritty.toml" = lib.mkIf isDarwin {
+        source = "${alacritty.configDir}/alacritty.toml";
+      };
+
+      home.activation.alacrittyTheme = lib.mkIf isDarwin (
+        lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          [ -e "$HOME/.config/alacritty/themes/theme.toml" ] \
+            || run ${lib.getExe alacritty.setTheme} catppuccin-mocha
+        ''
+      );
     };
 
   perSystem =
