@@ -237,7 +237,7 @@ hl.config({
         kb_layout    = "us",
         kb_variant   = "",
         kb_model     = "",
-        kb_options   = "caps:escape",
+        kb_options   = "caps:escape,compose:ralt",
         kb_rules     = "",
 
         follow_mouse = 1,
