@@ -39,8 +39,11 @@
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
         lib.mkMerge [
           {
-            # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
-            home.packages = [ pkgs.spotify ];
+            home.packages = with pkgs; [ 
+                # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
+                spotify 
+                anki
+            ];
           }
           (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
             hyprlandModule.enable = true;
