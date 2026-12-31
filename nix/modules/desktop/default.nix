@@ -43,6 +43,7 @@
                 # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
                 spotify 
                 anki
+                libnotify
             ];
           }
           (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {
