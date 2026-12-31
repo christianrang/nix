@@ -52,7 +52,7 @@
         hyprlock
         hypridle
         hyprpaper
-        wofi
+        self.packages.${pkgs.stdenv.hostPlatform.system}.wofi
         mako
         hyprland
       ];

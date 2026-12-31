@@ -1,11 +1,11 @@
 { self, lib, ... }:
 let
   mkWofiSteam =
-    pkgs:
+    { pkgs, wofi }:
     pkgs.writeShellApplication {
       name = "wofi-steam";
       runtimeInputs = [
-        pkgs.wofi
+        wofi
         pkgs.gawk
         pkgs.coreutils
       ];
@@ -17,7 +17,10 @@ in
   flake.modules.steam =
     { pkgs, ... }:
     let
-      wofiSteam = mkWofiSteam pkgs;
+      wofiSteam = mkWofiSteam {
+        inherit pkgs;
+        wofi = self.packages.${pkgs.stdenv.hostPlatform.system}.wofi;
+      };
     in
     {
       home.packages = [ wofiSteam ];
@@ -57,10 +60,13 @@ in
     };
 
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
       let
-        wofiSteam = mkWofiSteam pkgs;
+        wofiSteam = mkWofiSteam {
+          inherit pkgs;
+          wofi = self'.packages.wofi;
+        };
       in
       {
         packages.wofi-steam = wofiSteam;

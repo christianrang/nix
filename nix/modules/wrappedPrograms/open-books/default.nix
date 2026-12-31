@@ -1,7 +1,11 @@
 { self, lib, ... }:
 let
   mkOpenBooks =
-    { pkgs, zathura }:
+    {
+      pkgs,
+      zathura,
+      wofi,
+    }:
     pkgs.stdenvNoCC.mkDerivation {
       pname = "open-books";
       version = "0";
@@ -13,7 +17,7 @@ let
         wrapProgram $out/bin/open-books --prefix PATH : ${
           lib.makeBinPath [
             pkgs.fd
-            pkgs.wofi
+            wofi
             zathura
           ]
         }
@@ -29,6 +33,7 @@ in
       openBooks = mkOpenBooks {
         inherit pkgs;
         zathura = self.packages.${pkgs.stdenv.hostPlatform.system}.zathura;
+        wofi = self.packages.${pkgs.stdenv.hostPlatform.system}.wofi;
       };
     in
     {
@@ -50,6 +55,7 @@ in
         openBooks = mkOpenBooks {
           inherit pkgs;
           zathura = self'.packages.zathura;
+          wofi = self'.packages.wofi;
         };
       in
       {

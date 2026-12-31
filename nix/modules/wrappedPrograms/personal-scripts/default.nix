@@ -10,6 +10,7 @@ let
       pkgs,
       git,
       jujutsu,
+      wofi,
       tmux ? null,
     }:
     let
@@ -35,7 +36,7 @@ let
 
       linux = lib.optionals pkgs.stdenv.isLinux [
         pkgs.libnotify
-        pkgs.wofi
+        wofi
       ];
       darwin = lib.optional pkgs.stdenv.isDarwin pkgs.choose-gui;
 
@@ -154,6 +155,7 @@ in
         git = self.packages.${pkgs.stdenv.hostPlatform.system}.git;
         jujutsu = self.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
         tmux = self.packages.${pkgs.stdenv.hostPlatform.system}.tmux;
+        wofi = self.packages.${pkgs.stdenv.hostPlatform.system}.wofi;
       };
     in
     {
@@ -195,6 +197,7 @@ in
         git = self'.packages.git;
         jujutsu = self'.packages.jujutsu;
         tmux = self'.packages.tmux;
+        wofi = self'.packages.wofi;
       };
     in
     {

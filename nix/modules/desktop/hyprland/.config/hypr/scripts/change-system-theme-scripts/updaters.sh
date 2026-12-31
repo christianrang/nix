@@ -17,13 +17,13 @@ update_wofi() {
     theme=$1
     case $theme in
       "catppuccin")
-        ln -sf ~/.config/wofi/themes/catppuccin-mocha.css ~/.config/wofi/themes/theme.css
+        wofi-theme catppuccin-mocha
         ;;
       "tokyonight")
-        ln -sf ~/.config/wofi/themes/tokyonight.css ~/.config/wofi/themes/theme.css
+        wofi-theme tokyonight
         ;;
       "gruvbox")
-        ln -sf ~/.config/wofi/themes/gruvbox.css ~/.config/wofi/themes/theme.css
+        wofi-theme gruvbox
         ;;
     esac
 }
