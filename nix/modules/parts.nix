@@ -4,8 +4,11 @@
     inputs.home-manager.flakeModules.home-manager
   ];
 
-  config.systems =
-    [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
+  config.systems = [
+    "x86_64-linux"
+    "aarch64-linux"
+    "aarch64-darwin"
+  ];
 
   config.perSystem = { pkgs, ... }: { formatter = pkgs.nixfmt; };
 }

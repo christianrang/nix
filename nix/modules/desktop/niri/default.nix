@@ -1,12 +1,21 @@
 { self, inputs, ... }: {
-  flake.modules.niriModule = { pkgs, lib, config, ... }: {
-    options = { niriModule.enable = lib.mkEnableOption "Enable Niri Module"; };
+  flake.modules.niriModule =
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    {
+      options = {
+        niriModule.enable = lib.mkEnableOption "Enable Niri Module";
+      };
 
-    config = lib.mkIf config.niriModule.enable {
-      home.packages = with pkgs; [ niri ];
+      config = lib.mkIf config.niriModule.enable {
+        home.packages = with pkgs; [ niri ];
+      };
+
     };
-
-  };
 
   # TODO: needs a wrapper-modules input and a myNoctalia package
   # perSystem = { pkgs, lib, self', ... }: {

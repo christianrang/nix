@@ -1,12 +1,14 @@
 { self, lib, ... }:
 let
-  terminalPackageType = lib.types.addCheck lib.types.package (
-    pkg:
-    (pkg ? runApp && builtins.isFunction pkg.runApp)
-    && (pkg ? wrapApp && builtins.isFunction pkg.wrapApp)
-  ) // {
-    description = "package with passthru.runApp and passthru.wrapApp functions";
-  };
+  terminalPackageType =
+    lib.types.addCheck lib.types.package (
+      pkg:
+      (pkg ? runApp && builtins.isFunction pkg.runApp)
+      && (pkg ? wrapApp && builtins.isFunction pkg.wrapApp)
+    )
+    // {
+      description = "package with passthru.runApp and passthru.wrapApp functions";
+    };
 in
 {
   perSystem =

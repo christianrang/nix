@@ -61,7 +61,8 @@ let
           deps = [
             pkgs.jq
             sessionizer-pick
-          ] ++ extraDeps;
+          ]
+          ++ extraDeps;
         };
 
       sessionizer = mkSessionizer [ tmux ];
@@ -177,16 +178,22 @@ in
             };
             p = {
               desc = "My PRs";
-              cmd = ''${terminal.runApp { cmd = lib.getExe scripts.gprs; title = "gprs"; }} >/dev/null 2>&1 </dev/null &'';
+              cmd = "${
+                terminal.runApp {
+                  cmd = lib.getExe scripts.gprs;
+                  title = "gprs";
+                }
+              } >/dev/null 2>&1 </dev/null &";
             };
           };
         };
       };
 
-      home.packages =
-        [ pkgs.fd ]
-        ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.choose-gui
-        ++ map (name: scripts.${name}) names;
+      home.packages = [
+        pkgs.fd
+      ]
+      ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.choose-gui
+      ++ map (name: scripts.${name}) names;
     };
 
   perSystem =

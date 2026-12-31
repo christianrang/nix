@@ -8,8 +8,9 @@
         source = ../../../../aerospace/.config/aerospace;
         recursive = true;
       };
-      home.activation.makeTrampolineApps = lib.hm.dag.entryAfter [ "writeBoundary" ]
-        (builtins.readFile ./make-app-trampolines.sh);
+      home.activation.makeTrampolineApps = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+        builtins.readFile ./make-app-trampolines.sh
+      );
     };
   };
 }

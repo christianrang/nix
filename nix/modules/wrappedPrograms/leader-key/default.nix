@@ -1,5 +1,11 @@
 { self, ... }: {
-  flake.modules.leaderKey = { pkgs, lib, config, ... }:
+  flake.modules.leaderKey =
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
     let
       cfg = config.leaderKey;
       terminal = config.custom.terminal;
@@ -28,7 +34,10 @@
       # rig is installed via `go install`, not nix.
       rigOpen = pkgs.writeShellApplication {
         name = "rig-open";
-        runtimeInputs = [ pkgs.choose-gui pkgs.gawk ];
+        runtimeInputs = [
+          pkgs.choose-gui
+          pkgs.gawk
+        ];
         text = ''
           export PATH="$HOME/progdev/go/bin:$PATH"
           # Bare <slug>.localhost hosts are each worktree's primary service.
@@ -42,15 +51,26 @@
 
       rigStart = pkgs.writeShellApplication {
         name = "rig-start";
-        runtimeInputs = [ pkgs.choose-gui pkgs.gawk pkgs.fd pkgs.jq ];
+        runtimeInputs = [
+          pkgs.choose-gui
+          pkgs.gawk
+          pkgs.fd
+          pkgs.jq
+        ];
         text = ''
           BRAVE="${app "Brave Browser"}"
-        '' + builtins.readFile ./rig-start.sh;
+        ''
+        + builtins.readFile ./rig-start.sh;
       };
 
       rigKill = pkgs.writeShellApplication {
         name = "rig-kill";
-        runtimeInputs = [ pkgs.choose-gui pkgs.gawk pkgs.fd pkgs.jq ];
+        runtimeInputs = [
+          pkgs.choose-gui
+          pkgs.gawk
+          pkgs.fd
+          pkgs.jq
+        ];
         text = builtins.readFile ./rig-kill.sh;
       };
     in
@@ -64,11 +84,10 @@
       config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         home.packages = [ package ];
 
-        home.file."Library/Application Support/Leader Key/config.json".text =
-          builtins.toJSON {
-            type = "group";
-            actions = cfg.actions;
-          };
+        home.file."Library/Application Support/Leader Key/config.json".text = builtins.toJSON {
+          type = "group";
+          actions = cfg.actions;
+        };
 
         # Launching via a leaderkey:// URL crashes the app (URL handled before
         # its controller exists), so keep it running and use its own hotkey.
@@ -84,8 +103,10 @@
 
         # alt-space; carbon modifier optionKey = 2048, space keycode = 49.
         targets.darwin.defaults."com.brnbw.Leader-Key" = {
-          KeyboardShortcuts_navigate =
-            builtins.toJSON { carbonKeyCode = 49; carbonModifiers = 2048; };
+          KeyboardShortcuts_navigate = builtins.toJSON {
+            carbonKeyCode = 49;
+            carbonModifiers = 2048;
+          };
           # Window shows the current group's keys, like which-key.
           theme = "cheater";
           expandGroupsInCheatsheet = false;
@@ -128,13 +149,15 @@
                 key = "t";
                 type = "command";
                 label = "tmux";
-                value = ''${terminal.runApp { cmd = ''/usr/bin/env zsh -ic "tmux new-session -s $USER || tmux a"''; }} >/dev/null 2>&1 </dev/null &'';
+                value = "${
+                  terminal.runApp { cmd = ''/usr/bin/env zsh -ic "tmux new-session -s $USER || tmux a"''; }
+                } >/dev/null 2>&1 </dev/null &";
               }
               {
                 key = "n";
                 type = "command";
                 label = "No tmux";
-                value = ''${lib.getExe terminal} >/dev/null 2>&1 </dev/null &'';
+                value = "${lib.getExe terminal} >/dev/null 2>&1 </dev/null &";
               }
             ];
           }
@@ -143,7 +166,12 @@
             type = "group";
             label = "Messaging";
             actions = [
-              { key = "s"; type = "application"; label = "slack"; value = app "Slack"; }
+              {
+                key = "s";
+                type = "application";
+                label = "slack";
+                value = app "Slack";
+              }
             ];
           }
           {
@@ -224,7 +252,12 @@
                     type = "command";
                     label = "My PRs";
                     # AeroSpace floats windows titled gprs.
-                    value = ''${terminal.runApp { cmd = lib.getExe gprs; title = "gprs"; }} >/dev/null 2>&1 </dev/null &'';
+                    value = "${
+                      terminal.runApp {
+                        cmd = lib.getExe gprs;
+                        title = "gprs";
+                      }
+                    } >/dev/null 2>&1 </dev/null &";
                   }
                   {
                     key = "m";
@@ -241,7 +274,12 @@
             type = "group";
             label = "Power";
             actions = [
-              { key = "l"; type = "command"; label = "Lock"; value = "pmset displaysleepnow"; }
+              {
+                key = "l";
+                type = "command";
+                label = "Lock";
+                value = "pmset displaysleepnow";
+              }
               {
                 key = "s";
                 type = "command";

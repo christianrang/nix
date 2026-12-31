@@ -2,8 +2,8 @@
 
   # The system itself, mirroring how the framework host is declared.
   flake.nixosConfigurations.beta = inputs.nixpkgs.lib.nixosSystem {
-    modules = [ 
-      self.nixosModules.betaModule 
+    modules = [
+      self.nixosModules.betaModule
       self.nixosModules.myHomeManager
     ];
   };
@@ -11,13 +11,12 @@
   # The NixOS configuration, formerly the bare /etc/nixos/configuration.nix.
   flake.nixosModules.betaModule = { config, pkgs, ... }: {
 
+    home-manager.users.crang = {
+      imports = [ self.homeModules.crangModule ];
+      hyprlandModule.monitors = ./hyprland/monitors.lua;
+      hyprlandModule.noctalia = ./hyprland/noctalia.lua;
 
-home-manager.users.crang = {
-  imports = [ self.homeModules.crangModule ];
-  hyprlandModule.monitors = ./hyprland/monitors.lua;
-  hyprlandModule.noctalia = ./hyprland/noctalia.lua;
-
-};
+    };
 
     imports = [
       self.nixosModules.betaHardware
@@ -26,7 +25,10 @@ home-manager.users.crang = {
     ];
 
     # Needed so you can keep rebuilding from this flake after the first switch.
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
+    nix.settings.experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
 
     # Use the systemd-boot EFI boot loader.
     boot.loader.systemd-boot.enable = true;
@@ -85,8 +87,11 @@ home-manager.users.crang = {
       isNormalUser = true;
       shell = pkgs.zsh;
       description = "Christian";
-      extraGroups = [ "networkmanager" "wheel" ];
-      packages = with pkgs; [ 
+      extraGroups = [
+        "networkmanager"
+        "wheel"
+      ];
+      packages = with pkgs; [
       ];
     };
 
@@ -97,46 +102,42 @@ home-manager.users.crang = {
     hardware.xpadneo.enable = true;
 
     hardware.bluetooth = {
-  enable = true;
-  powerOnBoot = true;
-  settings = {
-    General = {
-      Privacy = "device";
-      JustWorksRepairing = "always";
-      Class = "0x000100";
-      FastConnectable = "true";
+      enable = true;
+      powerOnBoot = true;
+      settings = {
+        General = {
+          Privacy = "device";
+          JustWorksRepairing = "always";
+          Class = "0x000100";
+          FastConnectable = "true";
+        };
+      };
     };
-  };
-};
 
-  environment.systemPackages = with pkgs; [
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
+    environment.systemPackages = with pkgs; [
+      inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
 
     programs.noctalia = {
-    enable = true;
+      enable = true;
 
-    # Enables NetworkManager, Bluetooth, UPower, and a power profile service.
-    recommendedServices.enable = true;
-  };
+      # Enables NetworkManager, Bluetooth, UPower, and a power profile service.
+      recommendedServices.enable = true;
+    };
 
-
-
-  # Enable OpenGL/Vulkan
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true; # Crucial for running 32-bit games (like Wine/Proton)
-  };
+    # Enable OpenGL/Vulkan
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true; # Crucial for running 32-bit games (like Wine/Proton)
+    };
 
     services.xserver.videoDrivers = [ "nvidia" ];
-  
-  # Essential Nvidia settings
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = false; # Use proprietary drivers (better performance for games)
-  };
 
-
+    # Essential Nvidia settings
+    hardware.nvidia = {
+      modesetting.enable = true;
+      open = false; # Use proprietary drivers (better performance for games)
+    };
 
     nixpkgs.config.allowUnfree = true;
 

@@ -1,14 +1,18 @@
 { self, inputs, ... }:
-let homeDirectory = "/Users/christian.rang";
-in {
-  flake.homeConfigurations.runreveal-macbook =
-    inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        system = "aarch64-darwin";
-        overlays = [ self.overlays.braveDarwin self.overlays.darwinIncompatiblePointerTypes ];
-      };
-      modules = [ self.homeModules.runrevealMacbookModule ];
+let
+  homeDirectory = "/Users/christian.rang";
+in
+{
+  flake.homeConfigurations.runreveal-macbook = inputs.home-manager.lib.homeManagerConfiguration {
+    pkgs = import inputs.nixpkgs {
+      system = "aarch64-darwin";
+      overlays = [
+        self.overlays.braveDarwin
+        self.overlays.darwinIncompatiblePointerTypes
+      ];
     };
+    modules = [ self.homeModules.runrevealMacbookModule ];
+  };
 
   flake.homeModules.runrevealMacbookModule = { pkgs, ... }: {
     imports = [

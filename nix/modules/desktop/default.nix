@@ -12,6 +12,7 @@
       self.modules.zathura
       self.modules.openBooks
       self.modules.wlrWhichKey
+      self.modules.homeManager.noctalia
     ];
 
     options = {
@@ -39,11 +40,11 @@
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
         lib.mkMerge [
           {
-            home.packages = with pkgs; [ 
-                # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
-                spotify 
-                anki
-                libnotify
+            home.packages = with pkgs; [
+              # Darwin's spotify fetches from web.archive.org, which rate-limits builds.
+              spotify
+              anki
+              libnotify
             ];
           }
           (lib.mkIf (config.desktopConfig.windowManager == "hyprland") {

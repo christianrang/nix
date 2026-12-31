@@ -61,9 +61,17 @@ let
               inherit name;
               runtimeInputs = [ rexWrapped ] ++ runtimeInputs;
               text = ''
-                exec ${rexWrapped.passthru.runApp {
-                  inherit cmd title class workingDir keepOpen;
-                }}
+                exec ${
+                  rexWrapped.passthru.runApp {
+                    inherit
+                      cmd
+                      title
+                      class
+                      workingDir
+                      keepOpen
+                      ;
+                  }
+                }
               '';
             };
         };

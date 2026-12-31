@@ -1,17 +1,23 @@
-{ self, pkgs, inputs, ... }:
+{
+  self,
+  pkgs,
+  inputs,
+  ...
+}:
 
-let homeDirectory = "/root";
-in {
-  flake.homeConfigurations.home =
-    inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
-      modules = [
-        self.homeModules.rootModule
-        {
-          home.username = "root";
-        }
-      ];
-    };
+let
+  homeDirectory = "/root";
+in
+{
+  flake.homeConfigurations.home = inputs.home-manager.lib.homeManagerConfiguration {
+    pkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
+    modules = [
+      self.homeModules.rootModule
+      {
+        home.username = "root";
+      }
+    ];
+  };
 
   flake.homeModules.rootModule = { pkgs, ... }: {
     imports = [ self.modules.shell ];
@@ -42,7 +48,9 @@ in {
     ];
 
     # TODO: This should be only on linux
-    home.sessionVariables = { NIXOS_OZONE_WL = "1"; };
+    home.sessionVariables = {
+      NIXOS_OZONE_WL = "1";
+    };
 
     programs.home-manager.enable = true;
 
@@ -55,4 +63,3 @@ in {
     };
   };
 }
-

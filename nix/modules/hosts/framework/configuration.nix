@@ -21,6 +21,7 @@
     imports = [
       self.nixosModules.myMachineHardware
       self.nixosModules.hyprland
+      self.modules.nixos.noctalia
     ];
 
     nix.settings.experimental-features = [
@@ -129,16 +130,7 @@
 
       libimobiledevice
       ifuse # optional, to mount using 'ifuse'
-
-      inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
-
-    programs.noctalia = {
-        enable = true;
-
-        # Enables NetworkManager, Bluetooth, UPower, and a power profile service.
-        recommendedServices.enable = true;
-    };
 
     services.usbmuxd.enable = true;
 

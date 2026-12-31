@@ -25,12 +25,13 @@ let
         gclone = lib.getExe gclone;
       };
 
-      tools =
-        [ pkgs.fzf ]
-        ++ lib.optionals pkgs.stdenv.isLinux [
-          pkgs.wl-clipboard
-          pkgs.xclip
-        ];
+      tools = [
+        pkgs.fzf
+      ]
+      ++ lib.optionals pkgs.stdenv.isLinux [
+        pkgs.wl-clipboard
+        pkgs.xclip
+      ];
     in
     pkgs.symlinkJoin {
       name = "tmux-wrapped";

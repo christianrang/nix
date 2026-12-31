@@ -142,6 +142,10 @@ in
               desc = "Night mode";
               order = 100;
             };
+            N = {
+              desc = "noctalia";
+              order = 110;
+            };
           };
         };
 
